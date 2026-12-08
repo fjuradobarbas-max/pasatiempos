@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Header } from '../components/ui'
-import { login, logout, register, resetPassword, useUser } from '../lib/firebase'
+import { Avatar } from '../components/Avatar'
+import { login, logout, register, resetPassword, resizePhoto, savePhoto, useProfile, useUser } from '../lib/firebase'
 
 const ERRORS: Record<string, string> = {
   'auth/invalid-email': 'El correo no es válido.',
@@ -22,6 +23,8 @@ function message(e: unknown): string {
 
 export function Cuenta({ onBack, onRanking }: { onBack: () => void; onRanking: () => void }) {
   const user = useUser()
+  const profile = useProfile(user)
+  const [photoBusy, setPhotoBusy] = useState(false)
   const [mode, setMode] = useState<'login' | 'register'>('login')
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -77,7 +80,36 @@ export function Cuenta({ onBack, onRanking }: { onBack: () => void; onRanking: (
       <div className="screen">
         <Header title="Mi cuenta" onBack={onBack} />
         <div className="start">
-          <div className="avatar">{(user.displayName ?? '?').charAt(0).toUpperCase()}</div>
+          <label className="photo-picker">
+            <Avatar name={user.displayName} photo={profile?.photo} size={96} />
+            <span className="photo-edit">📷</span>
+            <input
+              type="file"
+              accept="image/*"
+              hidden
+              onChange={async (e) => {
+                const file = e.target.files?.[0]
+                e.target.value = ''
+                if (!file) return
+                setPhotoBusy(true)
+                setError(null)
+                try {
+                  await savePhoto(await resizePhoto(file))
+                } catch {
+                  setError('No se ha podido guardar la foto. Prueba con otra.')
+                } finally {
+                  setPhotoBusy(false)
+                }
+              }}
+            />
+          </label>
+          <p className="muted small">{photoBusy ? 'Guardando foto…' : 'Toca la imagen para poner tu foto'}</p>
+          {profile?.photo && (
+            <button className="link-btn" onClick={() => savePhoto(null)}>
+              Quitar foto
+            </button>
+          )}
+          {error && <p className="form-error">{error}</p>}
           <h2>{user.displayName}</h2>
           <p className="muted">{user.email}</p>
           <p className="muted">Tus partidas terminadas se suman al ranking de la familia.</p>

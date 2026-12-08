@@ -837,3 +837,41 @@ button:focus {
 .primary-btn:disabled {
   opacity: 0.5;
 }
+
+/* Fotos de perfil */
+.avatar-img {
+  border-radius: 50%;
+  background: linear-gradient(135deg, #6366f1, #ec4899);
+  color: #fff;
+  font-weight: 800;
+  display: inline-grid;
+  place-items: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.avatar-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.account-btn {
+  overflow: hidden;
+  padding: 0;
+}
+.photo-picker {
+  position: relative;
+  margin: 0 auto;
+  cursor: pointer;
+}
+.photo-edit {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  background: var(--card);
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.2);
+}

@@ -15,6 +15,7 @@ import {
   getDoc,
   getDocs,
   initializeFirestore,
+  onSnapshot,
   persistentLocalCache,
   query,
   serverTimestamp,
@@ -43,6 +44,62 @@ export function useUser(): User | null | undefined {
   const [user, setUser] = useState<User | null | undefined>(auth.currentUser ?? undefined)
   useEffect(() => onAuthStateChanged(auth, setUser), [])
   return user
+}
+
+export interface Profile {
+  name: string
+  /** Foto pequeña en formato data URL (JPEG). */
+  photo?: string
+}
+
+/** Perfil del usuario conectado (nombre y foto), actualizado en tiempo real. */
+export function useProfile(user: User | null | undefined): Profile | null {
+  const [profile, setProfile] = useState<Profile | null>(null)
+  useEffect(() => {
+    if (!user) {
+      setProfile(null)
+      return
+    }
+    return onSnapshot(
+      doc(db, 'users', user.uid),
+      (snap) => setProfile((snap.data() as Profile) ?? { name: user.displayName ?? '' }),
+      () => setProfile({ name: user.displayName ?? '' }),
+    )
+  }, [user])
+  return profile
+}
+
+/** Reduce la imagen a un cuadrado de 160 px para guardarla ligera. */
+export async function resizePhoto(file: File, size = 160): Promise<string> {
+  const bitmap = await createImageBitmap(file)
+  const side = Math.min(bitmap.width, bitmap.height)
+  const canvas = document.createElement('canvas')
+  canvas.width = size
+  canvas.height = size
+  const ctx = canvas.getContext('2d')!
+  ctx.drawImage(bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side, 0, 0, size, size)
+  return canvas.toDataURL('image/jpeg', 0.8)
+}
+
+export async function savePhoto(photo: string | null) {
+  const user = auth.currentUser
+  if (!user) return
+  await setDoc(
+    doc(db, 'users', user.uid),
+    { name: user.displayName ?? '', photo: photo ?? '' },
+    { merge: true },
+  )
+}
+
+/** Fotos de todos los jugadores, por uid. */
+export async function fetchPhotos(): Promise<Record<string, string>> {
+  const snap = await getDocs(collection(db, 'users'))
+  const out: Record<string, string> = {}
+  snap.forEach((d) => {
+    const p = (d.data() as Profile).photo
+    if (p) out[d.id] = p
+  })
+  return out
 }
 
 export async function register(name: string, email: string, password: string) {

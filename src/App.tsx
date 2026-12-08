@@ -7,7 +7,8 @@ import { LetrasEnJuego } from './games/letras/LetrasEnJuego'
 import { Header } from './components/ui'
 import { Cuenta } from './screens/Cuenta'
 import { Ranking } from './screens/Ranking'
-import { useUser } from './lib/firebase'
+import { useProfile, useUser } from './lib/firebase'
+import { Avatar } from './components/Avatar'
 
 function useHashRoute(): [string, (r: string) => void] {
   const read = () => window.location.hash.replace(/^#\/?/, '')
@@ -24,6 +25,7 @@ export default function App() {
   const [route, go] = useHashRoute()
   const game = gameById(route)
   const user = useUser()
+  const profile = useProfile(user)
 
   useEffect(() => {
     const color = game?.colors[0] ?? '#6366f1'
@@ -58,7 +60,7 @@ export default function App() {
         <div className="home-top">
           <h1>Pasatiempos</h1>
           <button className="account-btn" onClick={() => go('cuenta')} aria-label="Mi cuenta">
-            {user ? (user.displayName ?? '?').charAt(0).toUpperCase() : '👤'}
+            {user ? <Avatar name={user.displayName} photo={profile?.photo} /> : '👤'}
           </button>
         </div>
         <p>{user ? `Hola, ${user.displayName ?? ''}. Elige un juego` : 'Elige un juego'}</p>

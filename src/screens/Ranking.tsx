@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Header, formatTime } from '../components/ui'
 import { GAMES } from '../games/catalog'
-import { fetchRanking, useUser, type BestScore } from '../lib/firebase'
+import { Avatar } from '../components/Avatar'
+import { fetchPhotos, fetchRanking, useUser, type BestScore } from '../lib/firebase'
 import { DIFFICULTY_LABEL, type Difficulty } from '../lib/storage'
 
 /** Cómo se muestra la marca de cada juego (siempre gana la menor). */
@@ -24,6 +25,11 @@ export function Ranking({ onBack, onAccount }: { onBack: () => void; onAccount: 
   const [difficulty, setDifficulty] = useState<Difficulty>('facil')
   const [rows, setRows] = useState<BestScore[] | null>(null)
   const [error, setError] = useState(false)
+  const [photos, setPhotos] = useState<Record<string, string>>({})
+
+  useEffect(() => {
+    if (user) fetchPhotos().then(setPhotos).catch(() => {})
+  }, [user])
 
   useEffect(() => {
     if (!user) return
@@ -80,6 +86,7 @@ export function Ranking({ onBack, onAccount }: { onBack: () => void; onAccount: 
             {rows?.map((r, i) => (
               <div key={r.uid} className={`rank-row ${user && r.uid === user.uid ? 'me' : ''}`}>
                 <span className="rank-pos">{MEDALS[i] ?? i + 1}</span>
+                <Avatar name={r.name} photo={photos[r.uid]} size={40} />
                 <span className="rank-name">
                   {r.name}
                   <small>
