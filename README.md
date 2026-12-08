@@ -8,7 +8,8 @@ Funciona sin conexión y genera partidas nuevas sin repetir.
 - Palabra Oculta: adivina la palabra (4, 5 o 6 letras según dificultad)
 - Cifrado: descubre el refrán oculto donde cada número es una letra
 - Letras en Juego: forma palabras en un tablero y bate tu récord (en solitario)
-- Próximamente: Crucigrama, Autodefinido, Las Diferencias
+- Las Diferencias: escenas dibujadas por ordenador, infinitas
+- Crucigrama y Autodefinido: generados con un diccionario propio de definiciones
 
 ## Desarrollo
 ```

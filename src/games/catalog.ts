@@ -31,7 +31,7 @@ export const GAMES: GameInfo[] = [
     description: 'Rellena la rejilla con las definiciones',
     emoji: '✏️',
     colors: ['#f59e0b', '#f97316'],
-    ready: false,
+    ready: true,
   },
   {
     id: 'autodefinido',
@@ -39,7 +39,7 @@ export const GAMES: GameInfo[] = [
     description: 'Las pistas están dentro de la rejilla',
     emoji: '📰',
     colors: ['#ef4444', '#f43f5e'],
-    ready: false,
+    ready: true,
   },
   {
     id: 'cifrado',
