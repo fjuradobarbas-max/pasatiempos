@@ -3,6 +3,7 @@ import { GAMES, gameById } from './games/catalog'
 import { Sudoku } from './games/sudoku/Sudoku'
 import { PalabraOculta } from './games/palabra/PalabraOculta'
 import { Cifrado } from './games/cifrado/Cifrado'
+import { LetrasEnJuego } from './games/letras/LetrasEnJuego'
 import { Header } from './components/ui'
 import { Cuenta } from './screens/Cuenta'
 import { Ranking } from './screens/Ranking'
@@ -34,6 +35,7 @@ export default function App() {
   if (route === 'cuenta') return <Cuenta onBack={() => go('')} onRanking={() => go('ranking')} />
   if (route === 'ranking') return <Ranking onBack={() => go('')} onAccount={() => go('cuenta')} />
   if (route === 'sudoku') return <Sudoku onExit={() => go('')} />
+  if (route === 'letras-en-juego') return <LetrasEnJuego onExit={() => go('')} />
   if (route === 'cifrado') return <Cifrado onExit={() => go('')} />
   if (route === 'palabra-oculta') return <PalabraOculta onExit={() => go('')} />
 

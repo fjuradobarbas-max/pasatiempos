@@ -66,6 +66,9 @@ export function resetPassword(email: string) {
   return sendPasswordResetEmail(auth, email.trim())
 }
 
+/** Juegos donde gana la puntuación más alta (en el resto, la más baja). */
+export const HIGHER_IS_BETTER = new Set(['letras-en-juego'])
+
 export interface BestScore {
   uid: string
   name: string
@@ -94,7 +97,7 @@ export async function submitScore(game: string, difficulty: string, value: numbe
     name: user.displayName ?? 'Sin nombre',
     game,
     difficulty,
-    best: prev ? Math.min(prev.best, value) : value,
+    best: prev ? (HIGHER_IS_BETTER.has(game) ? Math.max(prev.best, value) : Math.min(prev.best, value)) : value,
     played: (prev?.played ?? 0) + 1,
     updated: serverTimestamp(),
   }
@@ -104,5 +107,6 @@ export async function submitScore(game: string, difficulty: string, value: numbe
 export async function fetchRanking(game: string, difficulty: string): Promise<BestScore[]> {
   const q = query(collection(db, 'best'), where('game', '==', game), where('difficulty', '==', difficulty))
   const snap = await getDocs(q)
-  return snap.docs.map((d) => d.data() as BestScore).sort((a, b) => a.best - b.best || b.played - a.played)
+  const sign = HIGHER_IS_BETTER.has(game) ? -1 : 1
+  return snap.docs.map((d) => d.data() as BestScore).sort((a, b) => sign * (a.best - b.best) || b.played - a.played)
 }

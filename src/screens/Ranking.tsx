@@ -8,6 +8,7 @@ import { DIFFICULTY_LABEL, type Difficulty } from '../lib/storage'
 const FORMAT: Record<string, { label: string; show: (v: number) => string }> = {
   sudoku: { label: 'Mejor tiempo', show: formatTime },
   cifrado: { label: 'Mejor tiempo', show: formatTime },
+  'letras-en-juego': { label: 'Mejor puntuación', show: (v) => `${v} puntos` },
   'palabra-oculta': {
     label: 'Menos intentos',
     show: (v) => (v > 6 ? 'Sin acertar' : `${v} ${v === 1 ? 'intento' : 'intentos'}`),
@@ -71,7 +72,7 @@ export function Ranking({ onBack, onAccount }: { onBack: () => void; onAccount: 
               </button>
             ))}
           </div>
-          <p className="muted small center">{fmt.label}. Las pistas penalizan.</p>
+          <p className="muted small center">{fmt.label}. Las ayudas penalizan.</p>
           <div className="ranking">
             {error && <p className="center muted">No se ha podido cargar. ¿Tienes conexión?</p>}
             {!error && rows === null && <p className="center muted">Cargando…</p>}

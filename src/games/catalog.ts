@@ -55,7 +55,7 @@ export const GAMES: GameInfo[] = [
     description: 'Forma palabras y suma puntos',
     emoji: '🔤',
     colors: ['#ec4899', '#d946ef'],
-    ready: false,
+    ready: true,
   },
   {
     id: 'diferencias',

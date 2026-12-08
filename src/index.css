@@ -743,3 +743,97 @@ button:focus {
   color: var(--accent);
   font-variant-numeric: tabular-nums;
 }
+
+/* Letras en Juego */
+.scrabble {
+  display: grid;
+  grid-template-columns: repeat(11, 1fr);
+  gap: 2px;
+  background: color-mix(in srgb, var(--accent) 25%, var(--card));
+  padding: 3px;
+  border-radius: 12px;
+  aspect-ratio: 1;
+}
+.sq {
+  aspect-ratio: 1;
+  border-radius: 4px;
+  background: var(--card);
+  font-size: clamp(0.45rem, 1.9vw, 0.6rem);
+  font-weight: 700;
+  color: #fff;
+  display: grid;
+  place-items: center;
+  position: relative;
+  padding: 0;
+}
+.sq.b-DL {
+  background: #7dd3fc;
+}
+.sq.b-TL {
+  background: #2563eb;
+}
+.sq.b-DP {
+  background: #f9a8d4;
+}
+.sq.b-TP {
+  background: #e11d48;
+}
+.sq.star {
+  background: #f9a8d4;
+  font-size: 1rem;
+}
+.sq.tile-fixed,
+.sq.tile-pending,
+.rack-tile {
+  background: #fde68a;
+  color: #78350f;
+  font-size: clamp(0.85rem, 4vw, 1.2rem);
+  font-weight: 800;
+  box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.15);
+}
+.sq.tile-pending {
+  background: #fbbf24;
+  outline: 2px solid var(--accent);
+}
+.sq small,
+.rack-tile small {
+  position: absolute;
+  right: 2px;
+  bottom: 0;
+  font-size: 0.45rem;
+}
+.rack {
+  display: flex;
+  gap: 5px;
+  justify-content: center;
+  margin-top: 12px;
+}
+.rack-tile {
+  position: relative;
+  width: 42px;
+  height: 46px;
+  border-radius: 8px;
+  font-size: 1.4rem;
+}
+.rack-tile small {
+  font-size: 0.6rem;
+  right: 4px;
+  bottom: 2px;
+}
+.rack-tile.used {
+  opacity: 0.2;
+}
+.rack-tile.sel {
+  transform: translateY(-6px);
+  outline: 3px solid var(--accent);
+}
+.tools.five {
+  grid-template-columns: repeat(5, 1fr);
+  margin-top: 8px;
+}
+.play-btn {
+  margin-top: 8px;
+}
+.primary-btn:disabled {
+  opacity: 0.5;
+}
