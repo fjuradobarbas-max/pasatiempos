@@ -601,3 +601,145 @@ button:focus {
   grid-template-columns: repeat(3, 1fr);
   margin-top: 8px;
 }
+
+/* Cuenta y ranking */
+.home-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.account-btn,
+.avatar {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #6366f1, #ec4899);
+  color: #fff;
+  font-weight: 800;
+  font-size: 1.2rem;
+  display: grid;
+  place-items: center;
+}
+.avatar {
+  width: 80px;
+  height: 80px;
+  font-size: 2.2rem;
+  margin: 0 auto;
+}
+.ranking-banner {
+  margin-top: 14px;
+  width: 100%;
+  padding: 12px;
+  border-radius: var(--radius);
+  background: var(--card);
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.08);
+}
+.center {
+  text-align: center;
+}
+.small {
+  font-size: 0.85rem;
+}
+.form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+  font-weight: 600;
+}
+.form input {
+  font: inherit;
+  padding: 13px 14px;
+  border-radius: 12px;
+  border: 2px solid var(--line);
+  background: var(--card);
+  color: var(--text);
+}
+.form input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+.form-error {
+  color: var(--error);
+  margin: 0;
+}
+.form-info {
+  color: #059669;
+  margin: 0;
+}
+.link-btn {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.segmented {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  background: var(--line);
+  border-radius: 12px;
+  padding: 4px;
+  margin: 8px 0;
+}
+.segmented button {
+  padding: 10px;
+  border-radius: 9px;
+  font-weight: 600;
+}
+.segmented button.on {
+  background: var(--card);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.1);
+}
+.chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 4px 0;
+}
+.chip {
+  white-space: nowrap;
+  padding: 9px 14px;
+  border-radius: 999px;
+  background: var(--card);
+  font-weight: 600;
+}
+.chip.on {
+  color: #fff;
+}
+.ranking {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.rank-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border-radius: var(--radius);
+  background: var(--card);
+}
+.rank-row.me {
+  outline: 2px solid var(--accent);
+}
+.rank-pos {
+  width: 32px;
+  text-align: center;
+  font-size: 1.4rem;
+  font-weight: 800;
+}
+.rank-name {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  font-weight: 700;
+}
+.rank-name small {
+  font-weight: 400;
+  color: var(--muted);
+}
+.rank-value {
+  font-weight: 800;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}

@@ -4,6 +4,9 @@ import { Sudoku } from './games/sudoku/Sudoku'
 import { PalabraOculta } from './games/palabra/PalabraOculta'
 import { Cifrado } from './games/cifrado/Cifrado'
 import { Header } from './components/ui'
+import { Cuenta } from './screens/Cuenta'
+import { Ranking } from './screens/Ranking'
+import { useUser } from './lib/firebase'
 
 function useHashRoute(): [string, (r: string) => void] {
   const read = () => window.location.hash.replace(/^#\/?/, '')
@@ -19,6 +22,7 @@ function useHashRoute(): [string, (r: string) => void] {
 export default function App() {
   const [route, go] = useHashRoute()
   const game = gameById(route)
+  const user = useUser()
 
   useEffect(() => {
     const color = game?.colors[0] ?? '#6366f1'
@@ -27,6 +31,8 @@ export default function App() {
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color)
   }, [game])
 
+  if (route === 'cuenta') return <Cuenta onBack={() => go('')} onRanking={() => go('ranking')} />
+  if (route === 'ranking') return <Ranking onBack={() => go('')} onAccount={() => go('cuenta')} />
   if (route === 'sudoku') return <Sudoku onExit={() => go('')} />
   if (route === 'cifrado') return <Cifrado onExit={() => go('')} />
   if (route === 'palabra-oculta') return <PalabraOculta onExit={() => go('')} />
@@ -47,8 +53,16 @@ export default function App() {
   return (
     <div className="screen home">
       <div className="home-hero">
-        <h1>Pasatiempos</h1>
-        <p>Elige un juego</p>
+        <div className="home-top">
+          <h1>Pasatiempos</h1>
+          <button className="account-btn" onClick={() => go('cuenta')} aria-label="Mi cuenta">
+            {user ? (user.displayName ?? '?').charAt(0).toUpperCase() : '👤'}
+          </button>
+        </div>
+        <p>{user ? `Hola, ${user.displayName ?? ''}. Elige un juego` : 'Elige un juego'}</p>
+        <button className="ranking-banner" onClick={() => go('ranking')}>
+          🏆 Ranking familiar
+        </button>
       </div>
       <div className="game-grid">
         {GAMES.map((g) => (

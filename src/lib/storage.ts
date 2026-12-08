@@ -62,10 +62,19 @@ export interface Result {
   helped: boolean
 }
 
+type ResultListener = (r: Result) => void
+let listener: ResultListener | null = null
+
+/** Permite enviar cada resultado al ranking familiar sin acoplar los juegos a Firebase. */
+export function onResult(fn: ResultListener): void {
+  listener = fn
+}
+
 export function addResult(r: Result): void {
   const list = load<Result[]>('results', [])
   list.push(r)
   save('results', list.slice(-2000))
+  listener?.(r)
 }
 
 export function getResults(game: string, difficulty?: Difficulty): Result[] {

@@ -1,0 +1,96 @@
+import { useEffect, useState } from 'react'
+import { Header, formatTime } from '../components/ui'
+import { GAMES } from '../games/catalog'
+import { fetchRanking, useUser, type BestScore } from '../lib/firebase'
+import { DIFFICULTY_LABEL, type Difficulty } from '../lib/storage'
+
+/** Cómo se muestra la marca de cada juego (siempre gana la menor). */
+const FORMAT: Record<string, { label: string; show: (v: number) => string }> = {
+  sudoku: { label: 'Mejor tiempo', show: formatTime },
+  cifrado: { label: 'Mejor tiempo', show: formatTime },
+  'palabra-oculta': {
+    label: 'Menos intentos',
+    show: (v) => (v > 6 ? 'Sin acertar' : `${v} ${v === 1 ? 'intento' : 'intentos'}`),
+  },
+}
+
+const RANKED = GAMES.filter((g) => FORMAT[g.id])
+const MEDALS = ['🥇', '🥈', '🥉']
+
+export function Ranking({ onBack, onAccount }: { onBack: () => void; onAccount: () => void }) {
+  const user = useUser()
+  const [game, setGame] = useState(RANKED[0].id)
+  const [difficulty, setDifficulty] = useState<Difficulty>('facil')
+  const [rows, setRows] = useState<BestScore[] | null>(null)
+  const [error, setError] = useState(false)
+
+  useEffect(() => {
+    if (!user) return
+    let alive = true
+    setRows(null)
+    setError(false)
+    fetchRanking(game, difficulty)
+      .then((r) => alive && setRows(r))
+      .catch(() => alive && setError(true))
+    return () => {
+      alive = false
+    }
+  }, [user, game, difficulty])
+
+  const fmt = FORMAT[game]
+
+  return (
+    <div className="screen">
+      <Header title="Ranking familiar" onBack={onBack} />
+      {user === null ? (
+        <div className="start">
+          <div className="start-emoji">🏆</div>
+          <p>Entra con tu cuenta para ver el ranking de la familia.</p>
+          <button className="primary-btn" onClick={onAccount}>
+            Entrar o crear cuenta
+          </button>
+        </div>
+      ) : (
+        <>
+          <div className="chips">
+            {RANKED.map((g) => (
+              <button
+                key={g.id}
+                className={`chip ${g.id === game ? 'on' : ''}`}
+                style={g.id === game ? { background: `linear-gradient(135deg, ${g.colors[0]}, ${g.colors[1]})` } : {}}
+                onClick={() => setGame(g.id)}
+              >
+                {g.emoji} {g.name}
+              </button>
+            ))}
+          </div>
+          <div className="segmented">
+            {(Object.keys(DIFFICULTY_LABEL) as Difficulty[]).map((d) => (
+              <button key={d} className={d === difficulty ? 'on' : ''} onClick={() => setDifficulty(d)}>
+                {DIFFICULTY_LABEL[d]}
+              </button>
+            ))}
+          </div>
+          <p className="muted small center">{fmt.label}. Las pistas penalizan.</p>
+          <div className="ranking">
+            {error && <p className="center muted">No se ha podido cargar. ¿Tienes conexión?</p>}
+            {!error && rows === null && <p className="center muted">Cargando…</p>}
+            {rows?.length === 0 && <p className="center muted">Nadie ha jugado aún a este nivel. ¡Sé el primero!</p>}
+            {rows?.map((r, i) => (
+              <div key={r.uid} className={`rank-row ${user && r.uid === user.uid ? 'me' : ''}`}>
+                <span className="rank-pos">{MEDALS[i] ?? i + 1}</span>
+                <span className="rank-name">
+                  {r.name}
+                  <small>
+                    {r.played} {r.played === 1 ? 'partida' : 'partidas'}
+                  </small>
+                </span>
+                <span className="rank-value">{fmt.show(r.best)}</span>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  )
+}
