@@ -5,7 +5,8 @@ Funciona sin conexión y genera partidas nuevas sin repetir.
 
 ## Juegos
 - Sudoku (Fácil, Media, Difícil) con pistas, comprobar y resolver
-- Próximamente: Palabra Oculta, Crucigrama, Autodefinido, Cifrado, Letras en Juego, Las Diferencias
+- Palabra Oculta: adivina la palabra (4, 5 o 6 letras según dificultad)
+- Próximamente: Crucigrama, Autodefinido, Cifrado, Letras en Juego, Las Diferencias
 
 ## Desarrollo
 ```
@@ -14,3 +15,8 @@ npm run dev      # servidor local
 npm test         # pruebas
 npm run build    # versión para publicar (carpeta dist)
 ```
+
+## Créditos
+Las listas de palabras se han obtenido del diccionario español de LibreOffice
+(proyecto RLA-ES, licencias GPL/LGPL/MPL) y se han ordenado por frecuencia de uso
+con la lista FrequencyWords de Hermit Dave (CC BY-SA 4.0).

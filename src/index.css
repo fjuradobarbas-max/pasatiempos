@@ -360,7 +360,7 @@ h2 {
 .toast {
   position: fixed;
   left: 50%;
-  bottom: 28%;
+  top: calc(env(safe-area-inset-top) + 70px);
   transform: translateX(-50%);
   background: rgb(20 20 30 / 0.9);
   color: #fff;
@@ -406,4 +406,137 @@ h2 {
   grid-template-columns: 1fr 1fr;
   gap: 10px;
   margin-top: 16px;
+}
+
+/* Palabra Oculta */
+.word-board {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  margin: 6px 0 4px;
+}
+.word-row {
+  display: grid;
+  grid-template-columns: repeat(var(--len), 1fr);
+  gap: 6px;
+  width: min(100%, calc(var(--len) * 54px), calc((100dvh - 380px) / 6 * var(--len)));
+}
+.tile {
+  aspect-ratio: 1;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: clamp(1.2rem, 6vw, 1.8rem);
+  background: var(--card);
+}
+.tile.filled {
+  border-color: var(--muted);
+  animation: pop 0.1s;
+}
+.tile.flip {
+  animation: flip 0.5s both;
+  color: #fff;
+  border-color: transparent;
+}
+.tile.ok,
+.key.ok {
+  background: #10b981;
+  color: #fff;
+}
+.tile.near,
+.key.near {
+  background: #f59e0b;
+  color: #fff;
+}
+.tile.no,
+.key.no {
+  background: #94a3b8;
+  color: #fff;
+}
+@keyframes flip {
+  0% {
+    transform: rotateX(0);
+    background: var(--card);
+    color: var(--text);
+  }
+  50% {
+    transform: rotateX(90deg);
+    background: var(--card);
+    color: var(--text);
+  }
+  100% {
+    transform: rotateX(0);
+  }
+}
+@keyframes pop {
+  50% {
+    transform: scale(1.08);
+  }
+}
+.shake {
+  animation: shake 0.4s;
+}
+@keyframes shake {
+  20%,
+  60% {
+    transform: translateX(-6px);
+  }
+  40%,
+  80% {
+    transform: translateX(6px);
+  }
+}
+.word-hints {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 4px;
+  font-weight: 800;
+  color: var(--muted);
+}
+.word-hints span.shown {
+  color: #d97706;
+}
+.tools.two {
+  grid-template-columns: repeat(2, 1fr);
+  margin-top: 8px;
+}
+.keyboard {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+}
+.kb-row {
+  display: flex;
+  gap: 4px;
+  justify-content: center;
+}
+.key {
+  flex: 1;
+  max-width: 44px;
+  height: 50px;
+  border-radius: 8px;
+  background: var(--card);
+  font-weight: 700;
+  font-size: 1.05rem;
+  box-shadow: 0 2px 4px rgb(0 0 0 / 0.08);
+  padding: 0;
+}
+.key.wide {
+  flex: 1.6;
+  max-width: 70px;
+  font-size: 0.72rem;
+}
+.answer-reveal {
+  text-align: center;
+  font-size: 1.1rem;
+  margin: 0;
+}
+
+button:focus {
+  outline: none;
 }

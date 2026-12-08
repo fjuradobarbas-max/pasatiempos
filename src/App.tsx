@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { GAMES, gameById } from './games/catalog'
 import { Sudoku } from './games/sudoku/Sudoku'
+import { PalabraOculta } from './games/palabra/PalabraOculta'
 import { Header } from './components/ui'
 
 function useHashRoute(): [string, (r: string) => void] {
@@ -26,6 +27,7 @@ export default function App() {
   }, [game])
 
   if (route === 'sudoku') return <Sudoku onExit={() => go('')} />
+  if (route === 'palabra-oculta') return <PalabraOculta onExit={() => go('')} />
 
   if (game) {
     return (

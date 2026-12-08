@@ -23,7 +23,7 @@ export const GAMES: GameInfo[] = [
     description: 'Adivina la palabra en 6 intentos',
     emoji: '🟩',
     colors: ['#10b981', '#14b8a6'],
-    ready: false,
+    ready: true,
   },
   {
     id: 'crucigrama',
