@@ -9,6 +9,7 @@ import { DIFFICULTY_LABEL, type Difficulty } from '../lib/storage'
 const FORMAT: Record<string, { label: string; show: (v: number) => string }> = {
   sudoku: { label: 'Mejor tiempo', show: formatTime },
   cifrado: { label: 'Mejor tiempo', show: formatTime },
+  diferencias: { label: 'Mejor tiempo', show: formatTime },
   'letras-en-juego': { label: 'Mejor puntuación', show: (v) => `${v} puntos` },
   'palabra-oculta': {
     label: 'Menos intentos',

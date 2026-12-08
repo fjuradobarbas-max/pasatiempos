@@ -63,7 +63,7 @@ export const GAMES: GameInfo[] = [
     description: 'Encuentra lo que ha cambiado',
     emoji: '🔍',
     colors: ['#84cc16', '#22c55e'],
-    ready: false,
+    ready: true,
   },
   {
     id: 'logica',
