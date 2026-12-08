@@ -4,6 +4,7 @@ import { GAMES } from '../games/catalog'
 import { Avatar } from '../components/Avatar'
 import { fetchPhotos, fetchRanking, useUser, type BestScore } from '../lib/firebase'
 import { DIFFICULTY_LABEL, type Difficulty } from '../lib/storage'
+import { todayKey } from '../lib/daily'
 
 /** Cómo se muestra la marca de cada juego (siempre gana la menor). */
 const FORMAT: Record<string, { label: string; show: (v: number) => string }> = {
@@ -26,6 +27,7 @@ export function Ranking({ onBack, onAccount }: { onBack: () => void; onAccount: 
   const user = useUser()
   const [game, setGame] = useState(RANKED[0].id)
   const [difficulty, setDifficulty] = useState<Difficulty>('facil')
+  const [mode, setMode] = useState<'hoy' | 'siempre'>('hoy')
   const [rows, setRows] = useState<BestScore[] | null>(null)
   const [error, setError] = useState(false)
   const [photos, setPhotos] = useState<Record<string, string>>({})
@@ -39,13 +41,13 @@ export function Ranking({ onBack, onAccount }: { onBack: () => void; onAccount: 
     let alive = true
     setRows(null)
     setError(false)
-    fetchRanking(game, difficulty)
+    fetchRanking(mode === 'hoy' ? `${game}@${todayKey()}` : game, difficulty)
       .then((r) => alive && setRows(r))
       .catch(() => alive && setError(true))
     return () => {
       alive = false
     }
-  }, [user, game, difficulty])
+  }, [user, game, difficulty, mode])
 
   const fmt = FORMAT[game]
 
@@ -62,6 +64,14 @@ export function Ranking({ onBack, onAccount }: { onBack: () => void; onAccount: 
         </div>
       ) : (
         <>
+          <div className="segmented">
+            <button className={mode === 'hoy' ? 'on' : ''} onClick={() => setMode('hoy')}>
+              📅 Reto de hoy
+            </button>
+            <button className={mode === 'siempre' ? 'on' : ''} onClick={() => setMode('siempre')}>
+              🏅 Mejores marcas
+            </button>
+          </div>
           <div className="chips">
             {RANKED.map((g) => (
               <button
@@ -81,20 +91,29 @@ export function Ranking({ onBack, onAccount }: { onBack: () => void; onAccount: 
               </button>
             ))}
           </div>
-          <p className="muted small center">{fmt.label}. Las ayudas penalizan.</p>
+          <p className="muted small center">
+            {mode === 'hoy' ? 'Todos habéis jugado la misma partida. ' : ''}
+            {fmt.label}. Las ayudas penalizan.
+          </p>
           <div className="ranking">
             {error && <p className="center muted">No se ha podido cargar. ¿Tienes conexión?</p>}
             {!error && rows === null && <p className="center muted">Cargando…</p>}
-            {rows?.length === 0 && <p className="center muted">Nadie ha jugado aún a este nivel. ¡Sé el primero!</p>}
+            {rows?.length === 0 && (
+              <p className="center muted">
+                {mode === 'hoy' ? 'Nadie ha hecho aún el reto de hoy en este nivel. ¡Sé el primero!' : 'Nadie ha jugado aún a este nivel. ¡Sé el primero!'}
+              </p>
+            )}
             {rows?.map((r, i) => (
               <div key={r.uid} className={`rank-row ${user && r.uid === user.uid ? 'me' : ''}`}>
                 <span className="rank-pos">{MEDALS[i] ?? i + 1}</span>
                 <Avatar name={r.name} photo={photos[r.uid]} size={40} />
                 <span className="rank-name">
                   {r.name}
-                  <small>
-                    {r.played} {r.played === 1 ? 'partida' : 'partidas'}
-                  </small>
+                  {mode === 'siempre' && (
+                    <small>
+                      {r.played} {r.played === 1 ? 'partida' : 'partidas'}
+                    </small>
+                  )}
                 </span>
                 <span className="rank-value">{fmt.show(r.best)}</span>
               </div>

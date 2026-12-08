@@ -60,6 +60,8 @@ export interface Result {
   value: number
   date: number
   helped: boolean
+  /** Fecha del reto del día, si la partida lo era. */
+  daily?: string
 }
 
 type ResultListener = (r: Result) => void
@@ -71,6 +73,7 @@ export function onResult(fn: ResultListener): void {
 }
 
 export function addResult(r: Result): void {
+  if (r.daily) save(`daily:${r.game}:${r.difficulty}:${r.daily}`, { value: r.value })
   const list = load<Result[]>('results', [])
   list.push(r)
   save('results', list.slice(-2000))

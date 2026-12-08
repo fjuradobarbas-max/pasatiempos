@@ -1,15 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
-import { DifficultyPicker, Header, Modal, formatTime } from '../../components/ui'
+import { DailyPicker, DifficultyPicker, Header, Modal, formatTime } from '../../components/ui'
 import { Keyboard } from '../../components/Keyboard'
 import { randomSeed } from '../../lib/random'
+import { dailySeed, markDailyDone, todayKey } from '../../lib/daily'
+import { clearGame, latestGame, persistGame, resumable } from '../../lib/resume'
 import {
   DIFFICULTY_LABEL,
   addResult,
   getResults,
-  load,
   markPlayed,
-  remove,
-  save,
   wasPlayed,
   type Difficulty,
 } from '../../lib/storage'
@@ -19,6 +18,8 @@ const HINT_PENALTY = 30
 
 interface GameState {
   difficulty: Difficulty
+  /** Fecha del reto del día, si lo es. */
+  daily?: string
   seed: number
   letters: string[]
   hinted: number[]
@@ -46,16 +47,18 @@ function bestTime(game: string, d: Difficulty): number | null {
 
 export function Crucigrama({ variant, onExit }: { variant: Variant; onExit: () => void }) {
   const saveKey = `${variant}:current`
-  const [game, setGame] = useState<GameState | null>(null)
-  const [saved, setSaved] = useState<GameState | null>(() => load<GameState | null>(saveKey, null))
+  const [game, setGame] = useState<GameState | null>(() => latestGame<GameState>(saveKey))
+  const [saved, setSaved] = useState<GameState[]>(() => resumable<GameState>(saveKey))
   const info = INFO[variant]
 
-  const newGame = (d: Difficulty): GameState => {
-    let seed = randomSeed()
-    for (let i = 0; i < 10 && wasPlayed(variant, String(seed)); i++) seed = randomSeed()
-    markPlayed(variant, String(seed))
+  const newGame = (d: Difficulty, daily = false): GameState => {
+    let seed = daily ? dailySeed(variant, d) : randomSeed()
+    if (!daily) {
+      for (let i = 0; i < 10 && wasPlayed(variant, String(seed)); i++) seed = randomSeed()
+      markPlayed(variant, String(seed))
+    }
     const p = generate(seed, variant, d)
-    return { difficulty: d, seed, letters: new Array(p.grid.length).fill(''), hinted: [], elapsed: 0, status: 'playing' }
+    return { difficulty: d, daily: daily ? todayKey() : undefined, seed, letters: new Array(p.grid.length).fill(''), hinted: [], elapsed: 0, status: 'playing' }
   }
 
   if (!game) {
@@ -65,15 +68,15 @@ export function Crucigrama({ variant, onExit }: { variant: Variant; onExit: () =
         <div className="start">
           <div className="start-emoji">{info.emoji}</div>
           <p className="muted">{info.intro}</p>
-          {saved && saved.status === 'playing' && (
-            <button className="primary-btn" onClick={() => setGame(saved)}>
-              Continuar partida ({DIFFICULTY_LABEL[saved.difficulty]}, {formatTime(saved.elapsed)})
+          {saved.map((sv) => (
+            <button key={sv.daily ?? 'libre'} className="primary-btn" onClick={() => setGame(sv)}>
+              Continuar {sv.daily ? 'reto del día' : 'partida'} ({DIFFICULTY_LABEL[sv.difficulty]}, {formatTime(sv.elapsed)})
             </button>
-          )}
-          <h2>Nueva partida</h2>
+          ))}
+          <DailyPicker game={variant} show={formatTime} onPick={(d) => setGame(newGame(d, true))} />
+          <h2>Partida libre</h2>
           <DifficultyPicker
             onPick={(d) => {
-              setSaved(null)
               setGame(newGame(d))
             }}
             extra={(d) => {
@@ -93,7 +96,7 @@ export function Crucigrama({ variant, onExit }: { variant: Variant; onExit: () =
       initial={game}
       onNew={(d) => setGame(newGame(d))}
       onMenu={() => {
-        setSaved(load<GameState | null>(saveKey, null))
+        setSaved(resumable<GameState>(saveKey))
         setGame(null)
       }}
     />
@@ -149,8 +152,8 @@ function Board({
   }, [s.status])
 
   useEffect(() => {
-    if (s.status === 'playing') save(saveKey, s)
-    else remove(saveKey)
+    if (s.status === 'playing') persistGame(saveKey, s)
+    else clearGame(saveKey, s)
   }, [s, saveKey])
 
   useEffect(() => {
@@ -163,7 +166,8 @@ function Board({
     if (s.status !== 'playing') return
     const done = grid.every((g, i) => !g || s.letters[i] === g)
     if (!done) return
-    addResult({ game: variant, difficulty: s.difficulty, value: total, date: Date.now(), helped: s.hinted.length > 0 })
+    addResult({
+      daily: s.daily, game: variant, difficulty: s.difficulty, value: total, date: Date.now(), helped: s.hinted.length > 0 })
     setS((p) => ({ ...p, status: 'won' }))
   }, [s, grid, variant, total])
 
@@ -382,6 +386,7 @@ function Board({
                 setConfirmSolve(false)
                 setErrors(new Set())
                 setS({ ...s, status: 'solved' })
+                if (s.daily) markDailyDone(variant, s.difficulty, null)
               }}
             >
               Ver solución

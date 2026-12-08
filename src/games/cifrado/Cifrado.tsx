@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
-import { DifficultyPicker, Header, Modal, formatTime } from '../../components/ui'
+import { DailyPicker, DifficultyPicker, Header, Modal, formatTime } from '../../components/ui'
 import { Keyboard } from '../../components/Keyboard'
+import { dailySeed, markDailyDone, todayKey } from '../../lib/daily'
+import { clearGame, latestGame, persistGame, resumable } from '../../lib/resume'
 import { createRng, randomSeed } from '../../lib/random'
 import {
   DIFFICULTY_LABEL,
   addResult,
   getResults,
   load,
-  remove,
   save,
   type Difficulty,
 } from '../../lib/storage'
@@ -20,6 +21,8 @@ const HINT_PENALTY = 30
 
 interface GameState {
   difficulty: Difficulty
+  /** Fecha del reto del día, si lo es. */
+  daily?: string
   puzzle: CipherPuzzle
   /** Número → letra que ha puesto el jugador. */
   guesses: Record<number, string>
@@ -28,7 +31,7 @@ interface GameState {
   status: 'playing' | 'won' | 'solved'
 }
 
-function newGame(d: Difficulty): GameState {
+function newGame(d: Difficulty, daily = false): GameState {
   const key = `played:${GAME_ID}:${d}`
   const candidates = FRASES.filter((f) => phraseFits(f, d))
   let played = load<string[]>(key, [])
@@ -37,11 +40,12 @@ function newGame(d: Difficulty): GameState {
     played = []
     pool = candidates
   }
-  const rng = createRng(randomSeed())
-  const phrase = pool[Math.floor(rng() * pool.length)]
-  save(key, [...played, phrase])
+  const rng = createRng(daily ? dailySeed(GAME_ID, d) : randomSeed())
+  const phrase = daily ? candidates[Math.floor(rng() * candidates.length)] : pool[Math.floor(rng() * pool.length)]
+  if (!daily) save(key, [...played, phrase])
   return {
     difficulty: d,
+    daily: daily ? todayKey() : undefined,
     puzzle: makePuzzle(phrase, d, rng),
     guesses: {},
     hinted: [],
@@ -56,8 +60,8 @@ function bestTime(d: Difficulty): number | null {
 }
 
 export function Cifrado({ onExit }: { onExit: () => void }) {
-  const [game, setGame] = useState<GameState | null>(null)
-  const [saved, setSaved] = useState<GameState | null>(() => load<GameState | null>(SAVE_KEY, null))
+  const [game, setGame] = useState<GameState | null>(() => latestGame<GameState>(SAVE_KEY))
+  const [saved, setSaved] = useState<GameState[]>(() => resumable<GameState>(SAVE_KEY))
 
   if (!game) {
     return (
@@ -68,15 +72,15 @@ export function Cifrado({ onExit }: { onExit: () => void }) {
           <p className="muted">
             Cada número esconde siempre la misma letra. Descubre el refrán oculto.
           </p>
-          {saved && saved.status === 'playing' && (
-            <button className="primary-btn" onClick={() => setGame(saved)}>
-              Continuar partida ({DIFFICULTY_LABEL[saved.difficulty]}, {formatTime(saved.elapsed)})
+          {saved.map((sv) => (
+            <button key={sv.daily ?? 'libre'} className="primary-btn" onClick={() => setGame(sv)}>
+              Continuar {sv.daily ? 'reto del día' : 'partida'} ({DIFFICULTY_LABEL[sv.difficulty]}, {formatTime(sv.elapsed)})
             </button>
-          )}
-          <h2>Nueva partida</h2>
+          ))}
+          <DailyPicker game={GAME_ID} show={formatTime} onPick={(d) => setGame(newGame(d, true))} />
+          <h2>Partida libre</h2>
           <DifficultyPicker
             onPick={(d) => {
-              setSaved(null)
               setGame(newGame(d))
             }}
             extra={(d) => {
@@ -95,7 +99,7 @@ export function Cifrado({ onExit }: { onExit: () => void }) {
       initial={game}
       onNew={(d) => setGame(newGame(d))}
       onMenu={() => {
-        setSaved(load<GameState | null>(SAVE_KEY, null))
+        setSaved(resumable<GameState>(SAVE_KEY))
         setGame(null)
       }}
     />
@@ -145,8 +149,8 @@ function Board({
   }, [s.status])
 
   useEffect(() => {
-    if (s.status === 'playing') save(SAVE_KEY, s)
-    else remove(SAVE_KEY)
+    if (s.status === 'playing') persistGame(SAVE_KEY, s)
+    else clearGame(SAVE_KEY, s)
   }, [s])
 
   useEffect(() => {
@@ -161,6 +165,7 @@ function Board({
     const done = needed.every((n) => fixedNumbers.has(n) || s.guesses[n] === letterOf[n])
     if (!done) return
     addResult({
+      daily: s.daily,
       game: GAME_ID,
       difficulty: s.difficulty,
       value: s.elapsed + s.hinted.length * HINT_PENALTY,
@@ -329,6 +334,7 @@ function Board({
                 setConfirmSolve(false)
                 setErrors(new Set())
                 setS({ ...s, status: 'solved' })
+                if (s.daily) markDailyDone(GAME_ID, s.difficulty, null)
               }}
             >
               Ver solución

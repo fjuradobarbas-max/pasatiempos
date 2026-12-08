@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
-import { DifficultyPicker, Header, Modal } from '../../components/ui'
+import { DailyPicker, DifficultyPicker, Header, Modal } from '../../components/ui'
 import { Keyboard } from '../../components/Keyboard'
+import { dailySeed, markDailyDone, todayKey } from '../../lib/daily'
+import { clearGame, latestGame, persistGame, resumable } from '../../lib/resume'
 import {
   DIFFICULTY_LABEL,
   addResult,
   getResults,
   load,
-  remove,
   save,
   type Difficulty,
 } from '../../lib/storage'
@@ -17,6 +18,8 @@ const SAVE_KEY = 'palabra:current'
 
 interface GameState {
   difficulty: Difficulty
+  /** Fecha del reto del día, si lo es. */
+  daily?: string
   /** Palabra con tildes, para mostrarla al final. */
   answer: string
   guesses: string[]
@@ -51,19 +54,20 @@ function stats(d: Difficulty) {
 
 export function PalabraOculta({ onExit }: { onExit: () => void }) {
   const [words, setWords] = useState<Record<number, WordLists> | null>(null)
-  const [game, setGame] = useState<GameState | null>(null)
-  const [saved, setSaved] = useState<GameState | null>(() => load<GameState | null>(SAVE_KEY, null))
+  const [game, setGame] = useState<GameState | null>(() => latestGame<GameState>(SAVE_KEY))
+  const [saved, setSaved] = useState<GameState[]>(() => resumable<GameState>(SAVE_KEY))
 
   useEffect(() => {
     loadWords().then(setWords)
   }, [])
 
-  const start = (d: Difficulty) => {
+  const start = (d: Difficulty, daily = false) => {
     if (!words) return
-    setSaved(null)
+    const list = words[LENGTH[d]].solutions
     setGame({
       difficulty: d,
-      answer: pickAnswer(words[LENGTH[d]], d),
+      daily: daily ? todayKey() : undefined,
+      answer: daily ? list[dailySeed(GAME_ID, d) % list.length] : pickAnswer(words[LENGTH[d]], d),
       guesses: [],
       revealed: [],
       status: 'playing',
@@ -82,14 +86,19 @@ export function PalabraOculta({ onExit }: { onExit: () => void }) {
             otro sitio. Gris: no está.
           </p>
           {!words && <p>Cargando diccionario…</p>}
-          {words && saved && saved.status === 'playing' && (
-            <button className="primary-btn" onClick={() => setGame(saved)}>
-              Continuar partida ({DIFFICULTY_LABEL[saved.difficulty]})
+          {words && saved.map((sv) => (
+            <button key={sv.daily ?? 'libre'} className="primary-btn" onClick={() => setGame(sv)}>
+              Continuar {sv.daily ? 'reto del día' : 'partida'} ({DIFFICULTY_LABEL[sv.difficulty]})
             </button>
-          )}
+          ))}
           {words && (
             <>
-              <h2>Nueva partida</h2>
+              <DailyPicker
+                game={GAME_ID}
+                show={(v) => (v > MAX_TRIES ? 'Sin acertar' : `${v} intentos`)}
+                onPick={(d) => start(d, true)}
+              />
+              <h2>Partida libre</h2>
               <DifficultyPicker
                 onPick={start}
                 extra={(d) => {
@@ -110,9 +119,9 @@ export function PalabraOculta({ onExit }: { onExit: () => void }) {
       key={game.answer + game.start}
       initial={game}
       lists={words[LENGTH[game.difficulty]]}
-      onNew={start}
+      onNew={(d) => start(d)}
       onMenu={() => {
-        setSaved(load<GameState | null>(SAVE_KEY, null))
+        setSaved(resumable<GameState>(SAVE_KEY))
         setGame(null)
       }}
     />
@@ -140,8 +149,8 @@ function Board({
   const answer = normalize(s.answer)
 
   useEffect(() => {
-    if (s.status === 'playing') save(SAVE_KEY, s)
-    else remove(SAVE_KEY)
+    if (s.status === 'playing') persistGame(SAVE_KEY, s)
+    else clearGame(SAVE_KEY, s)
   }, [s])
 
   useEffect(() => {
@@ -152,6 +161,7 @@ function Board({
 
   const finish = (next: GameState) => {
     addResult({
+      daily: next.daily,
       game: GAME_ID,
       difficulty: next.difficulty,
       // Intentos usados (+1 por pista). Una derrota cuenta como 7.
@@ -225,6 +235,7 @@ function Board({
   const solve = () => {
     setConfirmSolve(false)
     setS({ ...s, status: 'solved' })
+    if (s.daily) markDailyDone(GAME_ID, s.difficulty, null)
   }
 
   // Estado de cada tecla según los intentos.

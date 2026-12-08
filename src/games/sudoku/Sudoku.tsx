@@ -1,15 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { DifficultyPicker, Header, Modal, formatTime } from '../../components/ui'
+import { DailyPicker, DifficultyPicker, Header, Modal, formatTime } from '../../components/ui'
 import { randomSeed } from '../../lib/random'
+import { dailySeed, markDailyDone, todayKey } from '../../lib/daily'
+import { clearGame, latestGame, persistGame, resumable } from '../../lib/resume'
 import {
   DIFFICULTY_LABEL,
   addResult,
   fingerprint,
   getResults,
-  load,
   markPlayed,
-  remove,
-  save,
   wasPlayed,
   type Difficulty,
 } from '../../lib/storage'
@@ -22,6 +21,8 @@ export const HINT_PENALTY = 30
 
 interface GameState {
   difficulty: Difficulty
+  /** Fecha del reto del día, si lo es. */
+  daily?: string
   puzzle: Grid
   solution: Grid
   values: Grid
@@ -32,14 +33,17 @@ interface GameState {
   status: 'playing' | 'won' | 'solved'
 }
 
-function newGame(difficulty: Difficulty): GameState {
-  let p = generate(randomSeed(), difficulty)
-  for (let tries = 0; tries < 20 && wasPlayed(GAME_ID, fingerprint(gridKey(p.puzzle))); tries++) {
-    p = generate(randomSeed(), difficulty)
+function newGame(difficulty: Difficulty, daily = false): GameState {
+  let p = generate(daily ? dailySeed(GAME_ID, difficulty) : randomSeed(), difficulty)
+  if (!daily) {
+    for (let tries = 0; tries < 20 && wasPlayed(GAME_ID, fingerprint(gridKey(p.puzzle))); tries++) {
+      p = generate(randomSeed(), difficulty)
+    }
+    markPlayed(GAME_ID, fingerprint(gridKey(p.puzzle)))
   }
-  markPlayed(GAME_ID, fingerprint(gridKey(p.puzzle)))
   return {
     difficulty,
+    daily: daily ? todayKey() : undefined,
     puzzle: p.puzzle,
     solution: p.solution,
     values: p.puzzle.slice(),
@@ -57,8 +61,8 @@ function bestTime(d: Difficulty): number | null {
 }
 
 export function Sudoku({ onExit }: { onExit: () => void }) {
-  const [game, setGame] = useState<GameState | null>(null)
-  const [saved, setSaved] = useState<GameState | null>(() => load<GameState | null>(SAVE_KEY, null))
+  const [game, setGame] = useState<GameState | null>(() => latestGame<GameState>(SAVE_KEY))
+  const [saved, setSaved] = useState<GameState[]>(() => resumable<GameState>(SAVE_KEY))
 
   if (!game) {
     return (
@@ -66,15 +70,15 @@ export function Sudoku({ onExit }: { onExit: () => void }) {
         <Header title="Sudoku" onBack={onExit} />
         <div className="start">
           <div className="start-emoji">🔢</div>
-          {saved && saved.status === 'playing' && (
-            <button className="primary-btn" onClick={() => setGame(saved)}>
-              Continuar partida ({DIFFICULTY_LABEL[saved.difficulty]}, {formatTime(saved.elapsed)})
+          {saved.map((sv) => (
+            <button key={sv.daily ?? 'libre'} className="primary-btn" onClick={() => setGame(sv)}>
+              Continuar {sv.daily ? 'reto del día' : 'partida'} ({DIFFICULTY_LABEL[sv.difficulty]}, {formatTime(sv.elapsed)})
             </button>
-          )}
-          <h2>Nueva partida</h2>
+          ))}
+          <DailyPicker game={GAME_ID} show={formatTime} onPick={(d) => setGame(newGame(d, true))} />
+          <h2>Partida libre</h2>
           <DifficultyPicker
             onPick={(d) => {
-              setSaved(null)
               setGame(newGame(d))
             }}
             extra={(d) => {
@@ -94,7 +98,7 @@ export function Sudoku({ onExit }: { onExit: () => void }) {
       onExit={onExit}
       onNew={(d) => setGame(newGame(d))}
       onMenu={() => {
-        setSaved(load<GameState | null>(SAVE_KEY, null))
+        setSaved(resumable<GameState>(SAVE_KEY))
         setGame(null)
       }}
     />
@@ -131,8 +135,8 @@ function Board({
 
   // Guardado automático.
   useEffect(() => {
-    if (s.status === 'playing') save(SAVE_KEY, s)
-    else remove(SAVE_KEY)
+    if (s.status === 'playing') persistGame(SAVE_KEY, s)
+    else clearGame(SAVE_KEY, s)
   }, [s])
 
   useEffect(() => {
@@ -153,6 +157,7 @@ function Board({
   useEffect(() => {
     if (s.status !== 'playing' || !s.values.every((v, i) => v === s.solution[i])) return
     addResult({
+      daily: s.daily,
       game: GAME_ID,
       difficulty: s.difficulty,
       value: s.elapsed + s.hints * HINT_PENALTY,
@@ -249,6 +254,7 @@ function Board({
     setConfirmSolve(false)
     setErrors(new Set())
     setS((p) => ({ ...p, values: p.solution.slice(), notes: new Array(81).fill(0), status: 'solved' }))
+    if (s.daily) markDailyDone(GAME_ID, s.difficulty, null)
   }
 
   const undo = () => {

@@ -1,7 +1,9 @@
 import { initializeApp } from 'firebase/app'
 import {
   createUserWithEmailAndPassword,
-  getAuth,
+  browserLocalPersistence,
+  indexedDBLocalPersistence,
+  initializeAuth,
   onAuthStateChanged,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
@@ -36,7 +38,10 @@ const firebaseConfig = {
 }
 
 const app = initializeApp(firebaseConfig)
-export const auth = getAuth(app)
+// La sesión se guarda en el dispositivo para no tener que volver a entrar.
+export const auth = initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence] })
+// Pide al navegador que no borre los datos guardados (partidas y sesión).
+navigator.storage?.persist?.().catch(() => {})
 // Caché local: las puntuaciones conseguidas sin conexión se envían al volver la red.
 const db = initializeFirestore(app, { localCache: persistentLocalCache() })
 
@@ -154,7 +159,7 @@ export async function submitScore(game: string, difficulty: string, value: numbe
     name: user.displayName ?? 'Sin nombre',
     game,
     difficulty,
-    best: prev ? (HIGHER_IS_BETTER.has(game) ? Math.max(prev.best, value) : Math.min(prev.best, value)) : value,
+    best: prev ? (HIGHER_IS_BETTER.has(game.split('@')[0]) ? Math.max(prev.best, value) : Math.min(prev.best, value)) : value,
     played: (prev?.played ?? 0) + 1,
     updated: serverTimestamp(),
   }
@@ -164,6 +169,6 @@ export async function submitScore(game: string, difficulty: string, value: numbe
 export async function fetchRanking(game: string, difficulty: string): Promise<BestScore[]> {
   const q = query(collection(db, 'best'), where('game', '==', game), where('difficulty', '==', difficulty))
   const snap = await getDocs(q)
-  const sign = HIGHER_IS_BETTER.has(game) ? -1 : 1
+  const sign = HIGHER_IS_BETTER.has(game.split('@')[0]) ? -1 : 1
   return snap.docs.map((d) => d.data() as BestScore).sort((a, b) => sign * (a.best - b.best) || b.played - a.played)
 }

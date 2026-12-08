@@ -1,14 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
-import { DifficultyPicker, Header, Modal, formatTime } from '../../components/ui'
+import { DailyPicker, DifficultyPicker, Header, Modal, formatTime } from '../../components/ui'
 import { randomSeed } from '../../lib/random'
+import { dailySeed, markDailyDone, todayKey } from '../../lib/daily'
+import { clearGame, latestGame, persistGame, resumable } from '../../lib/resume'
 import {
   DIFFICULTY_LABEL,
   addResult,
   getResults,
-  load,
   markPlayed,
-  remove,
-  save,
   wasPlayed,
   type Difficulty,
 } from '../../lib/storage'
@@ -22,6 +21,8 @@ const MISS_PENALTY = 5
 
 interface GameState {
   difficulty: Difficulty
+  /** Fecha del reto del día, si lo es. */
+  daily?: string
   seed: number
   found: number[]
   hints: number
@@ -30,11 +31,13 @@ interface GameState {
   status: 'playing' | 'won' | 'solved'
 }
 
-function newGame(d: Difficulty): GameState {
-  let seed = randomSeed()
-  for (let i = 0; i < 10 && wasPlayed(GAME_ID, String(seed)); i++) seed = randomSeed()
-  markPlayed(GAME_ID, String(seed))
-  return { difficulty: d, seed, found: [], hints: 0, misses: 0, elapsed: 0, status: 'playing' }
+function newGame(d: Difficulty, daily = false): GameState {
+  let seed = daily ? dailySeed(GAME_ID, d) : randomSeed()
+  if (!daily) {
+    for (let i = 0; i < 10 && wasPlayed(GAME_ID, String(seed)); i++) seed = randomSeed()
+    markPlayed(GAME_ID, String(seed))
+  }
+  return { difficulty: d, daily: daily ? todayKey() : undefined, seed, found: [], hints: 0, misses: 0, elapsed: 0, status: 'playing' }
 }
 
 function bestTime(d: Difficulty): number | null {
@@ -43,8 +46,8 @@ function bestTime(d: Difficulty): number | null {
 }
 
 export function Diferencias({ onExit }: { onExit: () => void }) {
-  const [game, setGame] = useState<GameState | null>(null)
-  const [saved, setSaved] = useState<GameState | null>(() => load<GameState | null>(SAVE_KEY, null))
+  const [game, setGame] = useState<GameState | null>(() => latestGame<GameState>(SAVE_KEY))
+  const [saved, setSaved] = useState<GameState[]>(() => resumable<GameState>(SAVE_KEY))
 
   if (!game) {
     return (
@@ -55,15 +58,15 @@ export function Diferencias({ onExit }: { onExit: () => void }) {
           <p className="muted">
             Toca en cualquiera de los dos dibujos donde veas algo distinto. Cada fallo suma {MISS_PENALTY} s.
           </p>
-          {saved && saved.status === 'playing' && (
-            <button className="primary-btn" onClick={() => setGame(saved)}>
-              Continuar partida ({DIFFICULTY_LABEL[saved.difficulty]}, {formatTime(saved.elapsed)})
+          {saved.map((sv) => (
+            <button key={sv.daily ?? 'libre'} className="primary-btn" onClick={() => setGame(sv)}>
+              Continuar {sv.daily ? 'reto del día' : 'partida'} ({DIFFICULTY_LABEL[sv.difficulty]}, {formatTime(sv.elapsed)})
             </button>
-          )}
-          <h2>Nueva partida</h2>
+          ))}
+          <DailyPicker game={GAME_ID} show={formatTime} onPick={(d) => setGame(newGame(d, true))} />
+          <h2>Partida libre</h2>
           <DifficultyPicker
             onPick={(d) => {
-              setSaved(null)
               setGame(newGame(d))
             }}
             extra={(d) => {
@@ -83,7 +86,7 @@ export function Diferencias({ onExit }: { onExit: () => void }) {
       initial={game}
       onNew={(d) => setGame(newGame(d))}
       onMenu={() => {
-        setSaved(load<GameState | null>(SAVE_KEY, null))
+        setSaved(resumable<GameState>(SAVE_KEY))
         setGame(null)
       }}
     />
@@ -120,13 +123,14 @@ function Board({
   }, [s.status])
 
   useEffect(() => {
-    if (s.status === 'playing') save(SAVE_KEY, s)
-    else remove(SAVE_KEY)
+    if (s.status === 'playing') persistGame(SAVE_KEY, s)
+    else clearGame(SAVE_KEY, s)
   }, [s])
 
   useEffect(() => {
     if (s.status !== 'playing' || s.found.length < differences.length) return
-    addResult({ game: GAME_ID, difficulty: s.difficulty, value: total, date: Date.now(), helped: s.hints > 0 })
+    addResult({
+      daily: s.daily, game: GAME_ID, difficulty: s.difficulty, value: total, date: Date.now(), helped: s.hints > 0 })
     setS((p) => ({ ...p, status: 'won' }))
   }, [s, differences.length, total])
 
@@ -213,6 +217,7 @@ function Board({
               onClick={() => {
                 setConfirmSolve(false)
                 setS({ ...s, status: 'solved' })
+                if (s.daily) markDailyDone(GAME_ID, s.difficulty, null)
               }}
             >
               Ver solución

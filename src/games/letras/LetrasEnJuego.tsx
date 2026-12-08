@@ -1,13 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
-import { DifficultyPicker, Header, Modal } from '../../components/ui'
+import { DailyPicker, DifficultyPicker, Header, Modal } from '../../components/ui'
+import { dailySeed, todayKey } from '../../lib/daily'
+import { clearGame, latestGame, persistGame, resumable } from '../../lib/resume'
 import { createRng, randomSeed, shuffle } from '../../lib/random'
 import {
   DIFFICULTY_LABEL,
   addResult,
   getResults,
-  load,
-  remove,
-  save,
   type Difficulty,
 } from '../../lib/storage'
 import {
@@ -32,6 +31,8 @@ const SOLVE_COST = 15
 
 interface GameState {
   difficulty: Difficulty
+  /** Fecha del reto del día, si lo es. */
+  daily?: string
   board: BoardT
   rack: string[]
   bag: string[]
@@ -40,6 +41,8 @@ interface GameState {
   penalty: number
   moves: { word: string; score: number }[]
   status: 'playing' | 'over'
+  /** Semilla de la bolsa: en el reto del día es igual para todos. */
+  seed?: number
 }
 
 let dictPromise: Promise<Set<string>> | null = null
@@ -48,11 +51,14 @@ function loadDict() {
   return dictPromise
 }
 
-function newGame(d: Difficulty): GameState {
-  const rng = createRng(randomSeed())
+function newGame(d: Difficulty, daily = false): GameState {
+  const seed = daily ? dailySeed(GAME_ID, d) : randomSeed()
+  const rng = createRng(seed)
   const [rack, bag] = refill([], newBag(rng), RULES[d], rng)
   return {
     difficulty: d,
+    daily: daily ? todayKey() : undefined,
+    seed,
     board: new Array(SIZE * SIZE).fill(''),
     rack,
     bag,
@@ -71,8 +77,8 @@ function bestScore(d: Difficulty): number | null {
 
 export function LetrasEnJuego({ onExit }: { onExit: () => void }) {
   const [dict, setDict] = useState<Set<string> | null>(null)
-  const [game, setGame] = useState<GameState | null>(null)
-  const [saved, setSaved] = useState<GameState | null>(() => load<GameState | null>(SAVE_KEY, null))
+  const [game, setGame] = useState<GameState | null>(() => latestGame<GameState>(SAVE_KEY))
+  const [saved, setSaved] = useState<GameState[]>(() => resumable<GameState>(SAVE_KEY))
 
   useEffect(() => {
     loadDict().then(setDict)
@@ -89,18 +95,18 @@ export function LetrasEnJuego({ onExit }: { onExit: () => void }) {
             colores multiplican los puntos. Si usas todas tus letras de una vez, ¡+25!
           </p>
           {!dict && <p>Cargando diccionario…</p>}
-          {dict && saved && saved.status === 'playing' && (
-            <button className="primary-btn" onClick={() => setGame(saved)}>
-              Continuar partida ({DIFFICULTY_LABEL[saved.difficulty]}, {saved.score} puntos)
+          {dict && saved.map((sv) => (
+            <button key={sv.daily ?? 'libre'} className="primary-btn" onClick={() => setGame(sv)}>
+              Continuar {sv.daily ? 'reto del día' : 'partida'} ({DIFFICULTY_LABEL[sv.difficulty]}, {sv.score} puntos)
             </button>
-          )}
+          ))}
           {dict && (
             <>
-              <h2>Nueva partida</h2>
+              <DailyPicker game={GAME_ID} show={(v) => `${v} puntos`} onPick={(d) => setGame(newGame(d, true))} />
+              <h2>Partida libre</h2>
               <DifficultyPicker
                 onPick={(d) => {
-                  setSaved(null)
-                  setGame(newGame(d))
+                      setGame(newGame(d))
                 }}
                 extra={(d) => {
                   const b = bestScore(d)
@@ -121,7 +127,7 @@ export function LetrasEnJuego({ onExit }: { onExit: () => void }) {
       dict={dict}
       onNew={(d) => setGame(newGame(d))}
       onMenu={() => {
-        setSaved(load<GameState | null>(SAVE_KEY, null))
+        setSaved(resumable<GameState>(SAVE_KEY))
         setGame(null)
       }}
     />
@@ -150,8 +156,8 @@ function Play({
   const rules = RULES[s.difficulty]
 
   useEffect(() => {
-    if (s.status === 'playing') save(SAVE_KEY, s)
-    else remove(SAVE_KEY)
+    if (s.status === 'playing') persistGame(SAVE_KEY, s)
+    else clearGame(SAVE_KEY, s)
   }, [s])
 
   useEffect(() => {
@@ -168,7 +174,7 @@ function Play({
   )
 
   const endTurn = (next: GameState) => {
-    const rng = createRng(randomSeed())
+    const rng = createRng((next.seed ?? randomSeed()) + next.turn * 7919)
     const [rack, bag] = refill(next.rack, next.bag, rules, rng)
     const turn = next.turn + 1
     const over = turn > rules.turns || (rack.length === 0 && bag.length === 0)
@@ -178,6 +184,7 @@ function Play({
     setSelected(null)
     if (over) {
       addResult({
+        daily: final.daily,
         game: GAME_ID,
         difficulty: final.difficulty,
         value: Math.max(0, final.score - final.penalty),
@@ -222,7 +229,7 @@ function Play({
 
   const swap = () => {
     setConfirmSwap(false)
-    const rng = createRng(randomSeed())
+    const rng = createRng((s.seed ?? randomSeed()) + s.turn * 104729)
     const bag = shuffle([...s.bag, ...s.rack], rng)
     endTurn({ ...s, rack: [], bag, moves: [...s.moves, { word: '(cambio)', score: 0 }] })
   }

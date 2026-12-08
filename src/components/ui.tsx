@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { DIFFICULTY_LABEL, type Difficulty } from '../lib/storage'
+import { dailyDone } from '../lib/daily'
 
 export function Header({
   title,
@@ -58,4 +59,33 @@ export function formatTime(totalSeconds: number): string {
   const m = Math.floor(totalSeconds / 60)
   const s = totalSeconds % 60
   return `${m}:${s.toString().padStart(2, '0')}`
+}
+
+/** Botones del reto del día: la misma partida para toda la familia, una vez al día. */
+export function DailyPicker({
+  game,
+  onPick,
+  show,
+}: {
+  game: string
+  onPick: (d: Difficulty) => void
+  show: (value: number) => string
+}) {
+  return (
+    <div className="daily">
+      <h2>📅 Reto del día</h2>
+      <p className="muted small">La misma partida para toda la familia. Solo se puede jugar una vez.</p>
+      <div className="daily-row">
+        {(Object.keys(DIFFICULTY_LABEL) as Difficulty[]).map((d) => {
+          const done = dailyDone(game, d)
+          return (
+            <button key={d} className={`daily-btn diff-${d} ${done ? 'done' : ''}`} disabled={!!done} onClick={() => onPick(d)}>
+              <span>{DIFFICULTY_LABEL[d]}</span>
+              <small>{done ? (done.value === null ? '✓ Visto' : `✓ ${show(done.value)}`) : 'Jugar'}</small>
+            </button>
+          )
+        })}
+      </div>
+    </div>
+  )
 }

@@ -1008,3 +1008,48 @@ button:focus {
   width: 36px;
   color: var(--accent);
 }
+
+/* Reto del día */
+.daily {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.06);
+}
+.daily h2 {
+  font-size: 1.15rem;
+}
+.daily p {
+  margin: 0;
+}
+.daily-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.daily-btn {
+  color: #fff;
+  border-radius: 12px;
+  padding: 10px 4px;
+  display: flex;
+  flex-direction: column;
+  font-weight: 700;
+}
+.daily-btn small {
+  font-weight: 500;
+  opacity: 0.9;
+}
+.daily-btn.done {
+  opacity: 0.55;
+}
+.daily-badge {
+  background: #0f172a;
+  color: #fff;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
