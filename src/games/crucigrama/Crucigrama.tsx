@@ -12,7 +12,20 @@ import {
   wasPlayed,
   type Difficulty,
 } from '../../lib/storage'
-import { cellsOf, generate, type PlacedWord, type Variant } from './engine'
+import { cellsOf, generate, type PlacedWord, type Puzzle, type Variant } from './engine'
+import { generateDense } from './dense'
+
+const cache = new Map<string, Puzzle>()
+/** El autodefinido usa la rejilla compacta tipo revista; si no sale, la libre. */
+function makePuzzle(seed: number, variant: Variant, d: Difficulty): Puzzle {
+  const key = `${seed}|${variant}|${d}`
+  let p = cache.get(key)
+  if (!p) {
+    p = (variant === 'autodefinido' ? generateDense(seed, d) : null) ?? generate(seed, variant, d)
+    cache.set(key, p)
+  }
+  return p
+}
 
 const HINT_PENALTY = 30
 
@@ -57,7 +70,7 @@ export function Crucigrama({ variant, onExit }: { variant: Variant; onExit: () =
       for (let i = 0; i < 10 && wasPlayed(variant, String(seed)); i++) seed = randomSeed()
       markPlayed(variant, String(seed))
     }
-    const p = generate(seed, variant, d)
+    const p = makePuzzle(seed, variant, d)
     return { difficulty: d, daily: daily ? todayKey() : undefined, seed, letters: new Array(p.grid.length).fill(''), hinted: [], elapsed: 0, status: 'playing' }
   }
 
@@ -116,7 +129,7 @@ function Board({
 }) {
   const saveKey = `${variant}:current`
   const [s, setS] = useState(initial)
-  const puzzle = useMemo(() => generate(s.seed, variant, s.difficulty), [s.seed, variant, s.difficulty])
+  const puzzle = useMemo(() => makePuzzle(s.seed, variant, s.difficulty), [s.seed, variant, s.difficulty])
   const { cols, grid, words } = puzzle
   const [wordIdx, setWordIdx] = useState(0)
   const [cell, setCell] = useState(() => cellsOf(words[0], cols)[0])
@@ -295,7 +308,7 @@ function Board({
 
       <div
         className="cw-grid"
-        style={{ gridTemplateColumns: `repeat(${box.c1 - box.c0 + 1}, 1fr)`, maxWidth: `min(${(box.c1 - box.c0 + 1) * (auto ? 64 : 44)}px, calc((100dvh - 420px) * ${(box.c1 - box.c0 + 1) / (box.r1 - box.r0 + 1)}))` }}
+        style={{ gridTemplateColumns: `repeat(${box.c1 - box.c0 + 1}, minmax(0, 1fr))`, maxWidth: `min(${(box.c1 - box.c0 + 1) * (auto ? 64 : 44)}px, calc((100dvh - 390px) * ${(box.c1 - box.c0 + 1) / (box.r1 - box.r0 + 1)}))` }}
       >
         {visible.map((i) => {
           const g = grid[i]

@@ -9,7 +9,8 @@ Funciona sin conexión y genera partidas nuevas sin repetir.
 - Cifrado: descubre el refrán oculto donde cada número es una letra
 - Letras en Juego: forma palabras en un tablero y bate tu récord (en solitario)
 - Las Diferencias: escenas dibujadas por ordenador, infinitas
-- Crucigrama y Autodefinido: generados con un diccionario propio de definiciones
+- Crucigrama y Autodefinido (rejilla compacta tipo revista): generados con un diccionario propio de unas 1.350 definiciones
+- Reto del día: la misma partida para toda la familia en cada juego y nivel
 
 ## Desarrollo
 ```

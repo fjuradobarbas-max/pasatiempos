@@ -2,6 +2,8 @@ import { createRng, shuffle, type Rng } from '../../lib/random'
 import type { Difficulty } from '../../lib/storage'
 import { D1 } from './definiciones1'
 import { D2 } from './definiciones2'
+import { D3 } from './definiciones3'
+import { D4 } from './definiciones4'
 
 /** Mayúsculas sin tildes, conservando la Ñ. */
 export function clean(text: string): string {
@@ -20,7 +22,7 @@ export interface Entry {
 
 export const ENTRIES: Entry[] = (() => {
   const map = new Map<string, Entry>()
-  for (const line of (D1 + '\n' + D2).split('\n')) {
+  for (const line of [D1, D2, D3, D4].join('\n').split('\n')) {
     const [w, c] = line.split('|')
     if (!w || !c) continue
     const word = clean(w.trim())
