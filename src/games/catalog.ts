@@ -47,7 +47,7 @@ export const GAMES: GameInfo[] = [
     description: 'Cada número esconde una letra',
     emoji: '🔐',
     colors: ['#0ea5e9', '#3b82f6'],
-    ready: false,
+    ready: true,
   },
   {
     id: 'letras-en-juego',

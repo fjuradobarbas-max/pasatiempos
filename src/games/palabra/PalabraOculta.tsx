@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { DifficultyPicker, Header, Modal } from '../../components/ui'
+import { Keyboard } from '../../components/Keyboard'
 import {
   DIFFICULTY_LABEL,
   addResult,
@@ -24,12 +25,6 @@ interface GameState {
   status: 'playing' | 'won' | 'lost' | 'solved'
   start: number
 }
-
-const KEYS = [
-  ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'],
-  ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', 'ñ'],
-  ['enter', 'z', 'x', 'c', 'v', 'b', 'n', 'm', 'back'],
-]
 
 function pickAnswer(words: WordLists, difficulty: Difficulty): string {
   const key = `played:${GAME_ID}:${difficulty}`
@@ -297,21 +292,7 @@ function Board({
               <span>👁</span>Resolver
             </button>
           </div>
-          <div className="keyboard">
-            {KEYS.map((row, r) => (
-              <div key={r} className="kb-row">
-                {row.map((k) => (
-                  <button
-                    key={k}
-                    className={`key ${k.length > 1 ? 'wide' : ''} ${keyState.get(k) ?? ''}`}
-                    onClick={() => press(k)}
-                  >
-                    {k === 'enter' ? 'ENVIAR' : k === 'back' ? '⌫' : k.toUpperCase()}
-                  </button>
-                ))}
-              </div>
-            ))}
-          </div>
+          <Keyboard onKey={press} states={keyState} />
         </>
       ) : (
         <div className="end-actions">

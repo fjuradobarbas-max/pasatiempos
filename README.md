@@ -6,7 +6,8 @@ Funciona sin conexión y genera partidas nuevas sin repetir.
 ## Juegos
 - Sudoku (Fácil, Media, Difícil) con pistas, comprobar y resolver
 - Palabra Oculta: adivina la palabra (4, 5 o 6 letras según dificultad)
-- Próximamente: Crucigrama, Autodefinido, Cifrado, Letras en Juego, Las Diferencias
+- Cifrado: descubre el refrán oculto donde cada número es una letra
+- Próximamente: Crucigrama, Autodefinido, Letras en Juego, Las Diferencias
 
 ## Desarrollo
 ```
