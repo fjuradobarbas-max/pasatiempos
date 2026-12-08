@@ -1,0 +1,80 @@
+export interface GameInfo {
+  id: string
+  name: string
+  description: string
+  emoji: string
+  /** Colores del degradado de la tarjeta y del juego. */
+  colors: [string, string]
+  ready: boolean
+}
+
+export const GAMES: GameInfo[] = [
+  {
+    id: 'sudoku',
+    name: 'Sudoku',
+    description: 'Números del 1 al 9 sin repetir',
+    emoji: '🔢',
+    colors: ['#6366f1', '#8b5cf6'],
+    ready: true,
+  },
+  {
+    id: 'palabra-oculta',
+    name: 'Palabra Oculta',
+    description: 'Adivina la palabra en 6 intentos',
+    emoji: '🟩',
+    colors: ['#10b981', '#14b8a6'],
+    ready: false,
+  },
+  {
+    id: 'crucigrama',
+    name: 'Crucigrama',
+    description: 'Rellena la rejilla con las definiciones',
+    emoji: '✏️',
+    colors: ['#f59e0b', '#f97316'],
+    ready: false,
+  },
+  {
+    id: 'autodefinido',
+    name: 'Autodefinido',
+    description: 'Las pistas están dentro de la rejilla',
+    emoji: '📰',
+    colors: ['#ef4444', '#f43f5e'],
+    ready: false,
+  },
+  {
+    id: 'cifrado',
+    name: 'Cifrado',
+    description: 'Cada número esconde una letra',
+    emoji: '🔐',
+    colors: ['#0ea5e9', '#3b82f6'],
+    ready: false,
+  },
+  {
+    id: 'letras-en-juego',
+    name: 'Letras en Juego',
+    description: 'Forma palabras y suma puntos',
+    emoji: '🔤',
+    colors: ['#ec4899', '#d946ef'],
+    ready: false,
+  },
+  {
+    id: 'diferencias',
+    name: 'Las Diferencias',
+    description: 'Encuentra lo que ha cambiado',
+    emoji: '🔍',
+    colors: ['#84cc16', '#22c55e'],
+    ready: false,
+  },
+  {
+    id: 'logica',
+    name: 'Lógica',
+    description: 'Próximamente',
+    emoji: '🧩',
+    colors: ['#64748b', '#475569'],
+    ready: false,
+  },
+]
+
+export function gameById(id: string): GameInfo | undefined {
+  return GAMES.find((g) => g.id === id)
+}
