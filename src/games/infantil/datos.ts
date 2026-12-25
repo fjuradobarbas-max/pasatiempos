@@ -196,9 +196,9 @@ const UNITS = [
   'diez', 'once', 'doce', 'trece', 'catorce', 'quince', 'dieciséis', 'diecisiete', 'dieciocho', 'diecinueve',
   'veinte', 'veintiuno', 'veintidós', 'veintitrés', 'veinticuatro', 'veinticinco', 'veintiséis', 'veintisiete', 'veintiocho', 'veintinueve',
 ]
-const TENS = ['', '', '', 'treinta', 'cuarenta', 'cincuenta']
+const TENS = ['', '', '', 'treinta', 'cuarenta', 'cincuenta', 'sesenta']
 
-/** Número en palabras, de 0 a 59. */
+/** Número en palabras, de 0 a 69. */
 export function numberWord(n: number): string {
   if (n < 30) return UNITS[n]
   const unit = n % 10

@@ -43,7 +43,7 @@ export function oddRound(level: Level, rng: Rng, last?: OddRound): OddRound {
 }
 
 // ---------- Contar ----------
-export const COUNT_RANGE: Record<Level, [number, number]> = { 1: [1, 10], 2: [8, 20], 3: [20, 40] }
+export const COUNT_RANGE: Record<Level, [number, number]> = { 1: [1, 10], 2: [8, 20], 3: [20, 60] }
 
 export interface NumberRound {
   thing: Thing

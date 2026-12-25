@@ -78,10 +78,12 @@ export function Numeros({ mode, onExit }: { mode: keyof typeof MODES; onExit: ()
     const active = sequence()
     setCounted([])
     await speak('Vamos a contar juntos.')
-    for (let i = 0; i < round.n; i++) {
+    // Las cantidades grandes están en filas de diez: se cuentan de diez en diez y luego los sueltos.
+    for (let i = 0; i < round.n; ) {
       if (!active()) return
-      setCounted(Array.from({ length: i + 1 }, (_, k) => k))
-      await Promise.all([speak(numberWord(i + 1)), wait(600)])
+      i += round.n > 20 && round.n - i >= 10 ? 10 : 1
+      setCounted(Array.from({ length: i }, (_, k) => k))
+      await Promise.all([speak(numberWord(i)), wait(600)])
     }
   }
 

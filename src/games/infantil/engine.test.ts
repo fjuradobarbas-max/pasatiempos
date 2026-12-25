@@ -63,6 +63,8 @@ describe('zona infantil', () => {
     expect(quantity(31, vaca)).toBe('treinta y una vacas')
     expect(quantity(31, cerdo)).toBe('treinta y un cerdos')
     expect(numberWord(40)).toBe('cuarenta')
+    expect(numberWord(58)).toBe('cincuenta y ocho')
+    expect(numberWord(60)).toBe('sesenta')
   })
 
   it('Sumar y restar plantea cuentas correctas de los dos tipos', () => {
