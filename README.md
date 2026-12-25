@@ -8,6 +8,7 @@ Funciona sin conexión y genera partidas nuevas sin repetir.
 - Palabra Oculta: adivina la palabra (4, 5 o 6 letras según dificultad)
 - Las Diferencias: escenas dibujadas por ordenador, infinitas
 - Crucigrama y Autodefinido (rejilla compacta tipo revista): generados con un diccionario propio de unas 1.350 definiciones
+- Impostor: juego de grupo con un solo móvil, sin límite de jugadores y con cinco modalidades
 - Reto del día: la misma partida para toda la familia en cada juego y nivel
 
 Cifrado y Letras en Juego están retirados del menú, pero su código sigue en `src/games`

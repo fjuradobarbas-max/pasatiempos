@@ -70,6 +70,14 @@ const ALL_GAMES: GameInfo[] = [
     ready: true,
   },
   {
+    id: 'impostor',
+    name: 'Impostor',
+    description: 'En grupo, con un solo móvil',
+    emoji: '🕵️',
+    colors: ['#7c3aed', '#c026d3'],
+    ready: true,
+  },
+  {
     id: 'logica',
     name: 'Lógica',
     description: 'Próximamente',
