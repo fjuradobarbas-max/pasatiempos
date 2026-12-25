@@ -2,10 +2,12 @@ import { useEffect, useState } from 'react'
 import { GAMES, gameById } from './games/catalog'
 import { Sudoku } from './games/sudoku/Sudoku'
 import { PalabraOculta } from './games/palabra/PalabraOculta'
-import { Cifrado } from './games/cifrado/Cifrado'
-import { LetrasEnJuego } from './games/letras/LetrasEnJuego'
 import { Diferencias } from './games/diferencias/Diferencias'
 import { Crucigrama } from './games/crucigrama/Crucigrama'
+import { Infantil } from './games/infantil/Infantil'
+import { unlockSound } from './games/infantil/voz'
+import { EntreLineas } from './games/entrelineas/EntreLineas'
+import { Impostor } from './games/impostor/Impostor'
 import { Header } from './components/ui'
 import { Cuenta } from './screens/Cuenta'
 import { Ranking } from './screens/Ranking'
@@ -38,12 +40,16 @@ export default function App() {
 
   if (route === 'cuenta') return <Cuenta onBack={() => go('')} onRanking={() => go('ranking')} />
   if (route === 'ranking') return <Ranking onBack={() => go('')} onAccount={() => go('cuenta')} />
+  if (route === 'infantil' || route.startsWith('infantil/'))
+    return (
+      <Infantil route={route.slice(9)} go={(r) => go(r ? `infantil/${r}` : 'infantil')} onExit={() => go('')} />
+    )
   if (route === 'sudoku') return <Sudoku onExit={() => go('')} />
   if (route === 'crucigrama') return <Crucigrama key="c" variant="crucigrama" onExit={() => go('')} />
   if (route === 'autodefinido') return <Crucigrama key="a" variant="autodefinido" onExit={() => go('')} />
   if (route === 'diferencias') return <Diferencias onExit={() => go('')} />
-  if (route === 'letras-en-juego') return <LetrasEnJuego onExit={() => go('')} />
-  if (route === 'cifrado') return <Cifrado onExit={() => go('')} />
+  if (route === 'entre-lineas') return <EntreLineas onExit={() => go('')} />
+  if (route === 'impostor') return <Impostor onExit={() => go('')} />
   if (route === 'palabra-oculta') return <PalabraOculta onExit={() => go('')} />
 
   if (game) {
@@ -71,6 +77,19 @@ export default function App() {
         <p>{user ? `Hola, ${user.displayName ?? ''}. Elige un juego` : 'Elige un juego'}</p>
         <button className="ranking-banner" onClick={() => go('ranking')}>
           🏆 Ranking familiar
+        </button>
+        <button
+          className="kid-banner"
+          onClick={() => {
+            unlockSound()
+            go('infantil')
+          }}
+        >
+          <span>🧸</span>
+          <div>
+            <strong>Zona infantil</strong>
+            <small>Juegos con voz para los más pequeños</small>
+          </div>
         </button>
       </div>
       <div className="game-grid">
