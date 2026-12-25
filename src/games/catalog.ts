@@ -6,9 +6,11 @@ export interface GameInfo {
   /** Colores del degradado de la tarjeta y del juego. */
   colors: [string, string]
   ready: boolean
+  /** Retirado de la app sin borrar su código. Para recuperarlo: quitar esta marca y volver a añadir su ruta en App.tsx. */
+  hidden?: boolean
 }
 
-export const GAMES: GameInfo[] = [
+const ALL_GAMES: GameInfo[] = [
   {
     id: 'sudoku',
     name: 'Sudoku',
@@ -56,6 +58,7 @@ export const GAMES: GameInfo[] = [
     emoji: '🔐',
     colors: ['#0ea5e9', '#3b82f6'],
     ready: true,
+    hidden: true,
   },
   {
     id: 'letras-en-juego',
@@ -64,6 +67,7 @@ export const GAMES: GameInfo[] = [
     emoji: '🔤',
     colors: ['#ec4899', '#d946ef'],
     ready: true,
+    hidden: true,
   },
   {
     id: 'diferencias',
@@ -71,6 +75,14 @@ export const GAMES: GameInfo[] = [
     description: 'Encuentra lo que ha cambiado',
     emoji: '🔍',
     colors: ['#84cc16', '#22c55e'],
+    ready: true,
+  },
+  {
+    id: 'impostor',
+    name: 'Impostor',
+    description: 'En grupo, con un solo móvil',
+    emoji: '🕵️',
+    colors: ['#7c3aed', '#c026d3'],
     ready: true,
   },
   {
@@ -82,6 +94,9 @@ export const GAMES: GameInfo[] = [
     ready: false,
   },
 ]
+
+/** Juegos que se muestran en el menú y en el ranking. */
+export const GAMES = ALL_GAMES.filter((g) => !g.hidden)
 
 export function gameById(id: string): GameInfo | undefined {
   return GAMES.find((g) => g.id === id)

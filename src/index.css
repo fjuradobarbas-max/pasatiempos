@@ -1131,4 +1131,176 @@ button:focus {
 .el-bottom {
   margin-top: auto;
   padding-top: 10px;
+
+/* Impostor */
+.imp-setup {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  flex: 1;
+}
+.imp-setup section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.imp-setup h2 {
+  font-size: 1.15rem;
+}
+.imp-setup p {
+  margin: 0;
+}
+.imp-setup .segmented {
+  margin: 0;
+}
+.imp-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.imp-add {
+  display: flex;
+  gap: 8px;
+}
+.imp-add input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  padding: 13px 14px;
+  border-radius: 12px;
+  border: 2px solid var(--line);
+  background: var(--card);
+  color: var(--text);
+}
+.imp-add input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+.imp-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.imp-cat:not(.on) {
+  opacity: 0.55;
+}
+.imp-cat.on {
+  background: var(--accent);
+}
+.imp-modes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.imp-mode {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: var(--card);
+  border: 2px solid var(--line);
+  text-align: left;
+}
+.imp-mode.on {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, var(--card));
+}
+.imp-mode-emoji {
+  font-size: 1.7rem;
+}
+.imp-mode small {
+  display: block;
+  color: var(--muted);
+}
+.imp-stepper {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 1.1rem;
+}
+.imp-stepper span {
+  flex: 1;
+}
+.imp-stepper button {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--card);
+  border: 2px solid var(--line);
+  font-size: 1.4rem;
+  line-height: 1;
+}
+.imp-stepper button:disabled {
+  opacity: 0.35;
+}
+.imp-start {
+  position: sticky;
+  bottom: 0;
+  padding: 12px 0;
+  background: var(--bg);
+}
+.imp-start .primary-btn {
+  width: 100%;
+}
+.imp-deal {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.imp-card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  border-radius: 24px;
+  text-align: center;
+  color: #fff;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+}
+.imp-card.open {
+  color: var(--text);
+  background: var(--card);
+  border: 3px solid var(--accent);
+}
+.imp-card p {
+  margin: 0;
+}
+.imp-card strong {
+  font-size: 2.1rem;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.imp-clock {
+  font-size: 3rem;
+  font-weight: 800;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.imp-votes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.imp-votes button {
+  padding: 14px 8px;
+  border-radius: var(--radius);
+  background: var(--card);
+  border: 2px solid var(--line);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.imp-votes button.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.imp-word {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--accent);
 }
