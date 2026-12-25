@@ -26,6 +26,14 @@ export const GAMES: GameInfo[] = [
     ready: true,
   },
   {
+    id: 'entre-lineas',
+    name: 'Entre Líneas',
+    description: 'Una frase con truco esconde una palabra',
+    emoji: '🗝️',
+    colors: ['#0ea5e9', '#4f46e5'],
+    ready: true,
+  },
+  {
     id: 'crucigrama',
     name: 'Crucigrama',
     description: 'Rellena la rejilla con las definiciones',
