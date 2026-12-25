@@ -8,6 +8,7 @@ Funciona sin conexión y genera partidas nuevas sin repetir.
 - Palabra Oculta: adivina la palabra (4, 5 o 6 letras según dificultad)
 - Las Diferencias: escenas dibujadas por ordenador, infinitas
 - Crucigrama y Autodefinido (rejilla compacta tipo revista): generados con un diccionario propio de unas 1.350 definiciones
+- Zona infantil (unos 5 años, sin leer, sin tiempo ni ranking): Parejas, ¿Qué sobra?, Contar, Sumar y restar, Leer y Colorear, con voz
 - Reto del día: la misma partida para toda la familia en cada juego y nivel
 
 Cifrado y Letras en Juego están retirados del menú, pero su código sigue en `src/games`
