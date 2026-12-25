@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createRng } from '../../lib/random'
 import { DECKS, GROUPS, numberWord, quantity } from './datos'
-import { COUNT_RANGE, countRound, dealPairs, oddRound, PAIRS, readRound, SUM_MAX, sumRound, type Level, type ReadRound } from './engine'
+import { COUNT_RANGE, countRound, dealPairs, differenceRound, DIFFERENCES, oddRound, PAIRS, readRound, SUM_MAX, sumRound, type Level, type ReadRound } from './engine'
 
 const LEVELS: Level[] = [1, 2, 3]
 
@@ -83,6 +83,20 @@ describe('zona infantil', () => {
         last = r
       }
       expect(ops.size).toBe(2)
+    }
+  })
+
+  it('Diferencias cambia solo los dibujos señalados, bien separados', () => {
+    for (const level of LEVELS) {
+      for (let s = 0; s < 300; s++) {
+        const { scene, modified, differences } = differenceRound(level, createRng(s))
+        expect(differences).toHaveLength(DIFFERENCES[level])
+        const changed = scene.items.filter((it, i) => JSON.stringify(it) !== JSON.stringify(modified.items[i]))
+        expect(changed.map((it) => it.id).sort()).toEqual(differences.map((d) => d.id).sort())
+        for (const it of modified.items) expect(it.c && it.c2).toBeTruthy()
+        for (const a of differences)
+          for (const b of differences) if (a !== b) expect(Math.hypot(a.cx - b.cx, a.cy - b.cy)).toBeGreaterThan(24)
+      }
     }
   })
 
