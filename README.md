@@ -6,9 +6,11 @@ Funciona sin conexión y genera partidas nuevas sin repetir.
 ## Juegos
 - Sudoku (Fácil, Media, Difícil) con pistas, comprobar y resolver
 - Palabra Oculta: adivina la palabra (4, 5 o 6 letras según dificultad)
+- Entre Líneas: pistas crípticas (definición + juego de palabras) escritas a mano en `src/games/entrelineas/pistas.ts`; las pruebas comprueban que cuadran letra a letra
 - Las Diferencias: escenas dibujadas por ordenador, infinitas
 - Crucigrama y Autodefinido (rejilla compacta tipo revista): generados con un diccionario propio de unas 1.350 definiciones
-- Zona infantil (unos 5 años, sin leer, sin tiempo ni ranking): Parejas, ¿Qué sobra?, Contar, Sumar y restar, Leer y Colorear, con voz
+- Zona infantil (unos 5 años, explicada en voz alta, sin tiempo ni ranking): Parejas, ¿Qué sobra?, Contar, Sumar y restar, Leer y Colorear, con voz
+- Impostor: juego de grupo con un solo móvil, sin límite de jugadores y con cinco modalidades
 - Reto del día: la misma partida para toda la familia en cada juego y nivel
 
 Cifrado y Letras en Juego están retirados del menú, pero su código sigue en `src/games`

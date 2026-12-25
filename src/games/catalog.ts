@@ -28,6 +28,14 @@ const ALL_GAMES: GameInfo[] = [
     ready: true,
   },
   {
+    id: 'entre-lineas',
+    name: 'Entre Líneas',
+    description: 'Una frase con truco esconde una palabra',
+    emoji: '🗝️',
+    colors: ['#0ea5e9', '#4f46e5'],
+    ready: true,
+  },
+  {
     id: 'crucigrama',
     name: 'Crucigrama',
     description: 'Rellena la rejilla con las definiciones',
@@ -67,6 +75,14 @@ const ALL_GAMES: GameInfo[] = [
     description: 'Encuentra lo que ha cambiado',
     emoji: '🔍',
     colors: ['#84cc16', '#22c55e'],
+    ready: true,
+  },
+  {
+    id: 'impostor',
+    name: 'Impostor',
+    description: 'En grupo, con un solo móvil',
+    emoji: '🕵️',
+    colors: ['#7c3aed', '#c026d3'],
     ready: true,
   },
   {

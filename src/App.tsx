@@ -6,6 +6,8 @@ import { Diferencias } from './games/diferencias/Diferencias'
 import { Crucigrama } from './games/crucigrama/Crucigrama'
 import { Infantil } from './games/infantil/Infantil'
 import { unlockSound } from './games/infantil/voz'
+import { EntreLineas } from './games/entrelineas/EntreLineas'
+import { Impostor } from './games/impostor/Impostor'
 import { Header } from './components/ui'
 import { Cuenta } from './screens/Cuenta'
 import { Ranking } from './screens/Ranking'
@@ -46,6 +48,8 @@ export default function App() {
   if (route === 'crucigrama') return <Crucigrama key="c" variant="crucigrama" onExit={() => go('')} />
   if (route === 'autodefinido') return <Crucigrama key="a" variant="autodefinido" onExit={() => go('')} />
   if (route === 'diferencias') return <Diferencias onExit={() => go('')} />
+  if (route === 'entre-lineas') return <EntreLineas onExit={() => go('')} />
+  if (route === 'impostor') return <Impostor onExit={() => go('')} />
   if (route === 'palabra-oculta') return <PalabraOculta onExit={() => go('')} />
 
   if (game) {
