@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Colorear } from './Colorear'
 import { KidScreen } from './comun'
+import { DiferenciasInfantil } from './Diferencias'
 import { Leer } from './Leer'
 import { Numeros } from './Numeros'
 import { Parejas } from './Parejas'
@@ -14,10 +15,11 @@ const GAMES = [
   { id: 'contar', name: 'Contar', emoji: '🔢', color: '#38bdf8' },
   { id: 'sumas', name: 'Sumar y restar', emoji: '➕', color: '#a78bfa' },
   { id: 'leer', name: 'Leer', emoji: '📖', color: '#facc15' },
+  { id: 'diferencias', name: 'Diferencias', emoji: '🔍', color: '#2dd4bf' },
   { id: 'colorear', name: 'Colorear', emoji: '🎨', color: '#4ade80' },
 ]
 
-const SAY = '¿A qué quieres jugar? Parejas, qué sobra, contar, sumar y restar, leer, o colorear.'
+const SAY = '¿A qué quieres jugar? Parejas, qué sobra, contar, sumar y restar, leer, diferencias, o colorear.'
 
 /** `route` es lo que va detrás de «infantil/»: juego y, en Colorear, el dibujo. */
 export function Infantil({ route, go, onExit }: { route: string; go: (r: string) => void; onExit: () => void }) {
@@ -27,6 +29,7 @@ export function Infantil({ route, go, onExit }: { route: string; go: (r: string)
   if (game === 'que-sobra') return <QueSobra onExit={back} />
   if (game === 'contar' || game === 'sumas') return <Numeros key={game} mode={game} onExit={back} />
   if (game === 'leer') return <Leer onExit={back} />
+  if (game === 'diferencias') return <DiferenciasInfantil onExit={back} />
   if (game === 'colorear') return <Colorear id={item} go={(id) => go(id ? `colorear/${id}` : 'colorear')} onExit={back} />
   return <Portada go={go} onExit={onExit} />
 }

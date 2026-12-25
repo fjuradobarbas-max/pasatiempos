@@ -82,10 +82,10 @@ export function KidBar({ level, onLevel, onHelp }: { level: Level; onLevel: (l: 
 
 export const ROUNDS = 5
 
-export function Progress({ done }: { done: number }) {
+export function Progress({ done, total = ROUNDS }: { done: number; total?: number }) {
   return (
-    <div className="kid-progress" aria-label={`${done} de ${ROUNDS}`}>
-      {Array.from({ length: ROUNDS }, (_, i) => (
+    <div className="kid-progress" aria-label={`${done} de ${total}`}>
+      {Array.from({ length: total }, (_, i) => (
         <span key={i} className={i < done ? 'won' : ''}>
           ⭐
         </span>

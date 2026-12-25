@@ -1,5 +1,6 @@
 import { shuffle, type Rng } from '../../lib/random'
 import { COUNTABLE, DECKS, GROUPS, type Group, type Thing } from './datos'
+import { bounds, generateScene, W, type Difference, type Kind, type Scene } from '../diferencias/scene'
 import { LONG_WORDS, SHORT_WORDS, type Word } from './palabras'
 
 export type Level = 1 | 2 | 3
@@ -83,6 +84,68 @@ export function sumRound(level: Level, rng: Rng, last?: NumberRound): NumberRoun
   if (old && old.a === sum.a && old.b === sum.b && old.op === sum.op) return sumRound(level, rng, last)
   const n = plus ? total : total - part
   return { thing: pickOther(COUNTABLE, last?.thing, rng), n, options: numberOptions(n, 0, max, rng), sum }
+}
+
+// ---------- Diferencias ----------
+export const DIFFERENCES: Record<Level, number> = { 1: 3, 2: 4, 3: 5 }
+
+export interface DifferenceRound {
+  scene: Scene
+  modified: Scene
+  differences: Difference[]
+}
+
+/** Dibujos grandes y sus colores de cambio, muy distintos de los originales. */
+const BIG: Partial<Record<Kind, string[]>> = {
+  sun: ['#dc2626', '#a855f7'],
+  cloud: ['#f472b6', '#a855f7'],
+  house: ['#facc15', '#22d3ee', '#f472b6'],
+  tree: ['#f97316', '#f472b6'],
+  pine: ['#f97316', '#f472b6'],
+  palm: ['#dc2626', '#f472b6'],
+  balloon: ['#dc2626', '#2563eb', '#facc15'],
+  car: ['#dc2626', '#2563eb', '#facc15'],
+  boat: ['#dc2626', '#111827', '#facc15'],
+  umbrella: ['#dc2626', '#2563eb', '#16a34a'],
+}
+
+function colorDistance(a: string, b: string): number {
+  const rgb = (c: string) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16))
+  const [x, y] = [rgb(a), rgb(b)]
+  return Math.hypot(...x.map((v, i) => v - y[i]))
+}
+
+/** Pocas diferencias y evidentes: algo grande y a la vista que desaparece o cambia de color. */
+export function differenceRound(level: Level, rng: Rng): DifferenceRound {
+  for (;;) {
+    const scene = generateScene(Math.floor(rng() * 2 ** 32))
+    if (scene.theme === 'noche') continue // demasiado oscura y con dibujos pequeños
+    const big = scene.items.filter((it) => it.kind in BIG)
+    const clear = big.filter((it) => {
+      const b = bounds(it)
+      if (b.cx < 25 || b.cx > W - 25) return false
+      return big.every((o) => {
+        const c = bounds(o)
+        return o === it || Math.hypot(b.cx - c.cx, b.cy - c.cy) > (b.r + c.r) * 0.85
+      })
+    })
+    // Si los dibujos se tapan entre sí, se busca otra escena.
+    if (clear.length < DIFFERENCES[level]) continue
+
+    const changed = shuffle(clear, rng).slice(0, DIFFERENCES[level])
+    const items = scene.items.map((it) => {
+      if (!changed.includes(it)) return it
+      if (rng() < 0.5) return { ...it, hidden: true }
+      const part = it.kind === 'house' ? 'c2' : 'c'
+      const colors = BIG[it.kind]!.filter((c) => colorDistance(c, it[part]) > 130)
+      return { ...it, [part]: pick(colors, rng) }
+    })
+    const differences = changed.map((it) => {
+      const b = bounds(it)
+      return { id: it.id, cx: b.cx, cy: b.cy, r: Math.max(b.r, 24) }
+    })
+    return { scene, modified: { ...scene, items }, differences }
+  }
 }
 
 // ---------- Leer ----------

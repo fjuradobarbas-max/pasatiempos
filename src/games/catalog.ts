@@ -76,6 +76,7 @@ const ALL_GAMES: GameInfo[] = [
     emoji: '🔍',
     colors: ['#84cc16', '#22c55e'],
     ready: true,
+    hidden: true, // ahora está en la zona infantil, en versión fácil
   },
   {
     id: 'impostor',
@@ -92,6 +93,7 @@ const ALL_GAMES: GameInfo[] = [
     emoji: '🧩',
     colors: ['#64748b', '#475569'],
     ready: false,
+    hidden: true,
   },
 ]
 

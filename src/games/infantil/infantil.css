@@ -71,6 +71,9 @@
   gap: 10px;
   box-shadow: 0 7px 0 rgb(0 0 0 / 0.15);
 }
+.kid-menu button:last-child:nth-child(odd) {
+  grid-column: span 2;
+}
 .kid-menu span {
   font-size: min(18vw, 9dvh, 5rem);
   line-height: 1.1;
@@ -428,6 +431,22 @@
 }
 .kid-banner small {
   display: block;
+}
+
+.kid-scenes {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+/* El ancho sale del alto libre: los dos dibujos caben enteros y sin bandas vacías. */
+.kid-scenes .scene {
+  width: min(100%, (100dvh - 225px) * 2 / 3);
+  max-height: none;
+  aspect-ratio: 4 / 3;
+  box-shadow: 0 0 0 4px #fff;
 }
 
 @keyframes kid-jump {
