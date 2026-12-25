@@ -6,11 +6,12 @@ Funciona sin conexión y genera partidas nuevas sin repetir.
 ## Juegos
 - Sudoku (Fácil, Media, Difícil) con pistas, comprobar y resolver
 - Palabra Oculta: adivina la palabra (4, 5 o 6 letras según dificultad)
-- Cifrado: descubre el refrán oculto donde cada número es una letra
-- Letras en Juego: forma palabras en un tablero y bate tu récord (en solitario)
 - Las Diferencias: escenas dibujadas por ordenador, infinitas
 - Crucigrama y Autodefinido (rejilla compacta tipo revista): generados con un diccionario propio de unas 1.350 definiciones
 - Reto del día: la misma partida para toda la familia en cada juego y nivel
+
+Cifrado y Letras en Juego están retirados del menú, pero su código sigue en `src/games`
+(ver `hidden` en `src/games/catalog.ts`).
 
 ## Desarrollo
 ```

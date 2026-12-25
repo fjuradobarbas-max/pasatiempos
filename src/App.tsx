@@ -2,8 +2,6 @@ import { useEffect, useState } from 'react'
 import { GAMES, gameById } from './games/catalog'
 import { Sudoku } from './games/sudoku/Sudoku'
 import { PalabraOculta } from './games/palabra/PalabraOculta'
-import { Cifrado } from './games/cifrado/Cifrado'
-import { LetrasEnJuego } from './games/letras/LetrasEnJuego'
 import { Diferencias } from './games/diferencias/Diferencias'
 import { Crucigrama } from './games/crucigrama/Crucigrama'
 import { Header } from './components/ui'
@@ -42,8 +40,6 @@ export default function App() {
   if (route === 'crucigrama') return <Crucigrama key="c" variant="crucigrama" onExit={() => go('')} />
   if (route === 'autodefinido') return <Crucigrama key="a" variant="autodefinido" onExit={() => go('')} />
   if (route === 'diferencias') return <Diferencias onExit={() => go('')} />
-  if (route === 'letras-en-juego') return <LetrasEnJuego onExit={() => go('')} />
-  if (route === 'cifrado') return <Cifrado onExit={() => go('')} />
   if (route === 'palabra-oculta') return <PalabraOculta onExit={() => go('')} />
 
   if (game) {
