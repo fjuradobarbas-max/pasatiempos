@@ -333,7 +333,38 @@
   margin: 0 auto;
   box-shadow: 0 6px 0 rgb(0 0 0 / 0.15);
 }
+.kid-themes {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+  margin: 0 -14px;
+  padding: 8px 14px;
+  background: #c3e9f8;
+}
+.kid-themes button {
+  height: 54px;
+  padding: 0;
+  border-radius: 18px;
+  background: rgb(255 255 255 / 0.6);
+  font-size: 1.7rem;
+}
+.kid-themes .on {
+  background: #fff;
+  box-shadow: inset 0 0 0 4px #f59e0b;
+}
+.kid-gallery .sheet {
+  aspect-ratio: 1;
+}
+/* Lámina vertical: todo el alto que dejan la paleta y los botones. */
+.kid-inner > .kid-picture.sheet {
+  width: min(100%, (100dvh - 290px) * 2 / 3);
+  min-width: 220px;
+}
 .kid-gallery {
+  padding-bottom: 18px;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 14px;
@@ -345,13 +376,13 @@
 }
 .kid-palette {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 10px;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 10px 5px;
   justify-items: center;
 }
 .kid-palette button {
-  width: 46px;
-  height: 46px;
+  width: 42px;
+  height: 42px;
   padding: 0;
   border-radius: 50%;
   border: 3px solid rgb(0 0 0 / 0.2);
