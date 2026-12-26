@@ -1,22 +1,32 @@
 import { useEffect, useState } from 'react'
 import { load, save } from '../../lib/storage'
 import { KidScreen } from './comun'
-import { DRAWINGS, PALETTE, type Drawing } from './dibujos'
+import { DRAWINGS, PALETTE, THEMES, type Drawing } from './dibujos'
 import { sound, speak } from './voz'
 
 type Fills = Record<number, string>
 const key = (d: Drawing) => `infantil:color:${d.id}`
 
 function Picture({ drawing, fills, onPaint }: { drawing: Drawing; fills: Fills; onPaint?: (part: number) => void }) {
+  const { sheet } = drawing
   return (
-    <svg viewBox="0 0 300 300" className="kid-picture" role="img" aria-label={drawing.name}>
+    <svg
+      viewBox={sheet ? `0 0 ${sheet.width} ${sheet.height}` : '0 0 300 300'}
+      className={`kid-picture ${sheet ? 'sheet' : ''}`}
+      role="img"
+      aria-label={drawing.name}
+    >
       <g stroke="#1f2937" strokeWidth="4" strokeLinejoin="round" strokeLinecap="round">
-        {drawing.parts.map((d, i) => (
-          <path key={i} d={d} fill={fills[i] ?? '#ffffff'} onClick={onPaint && (() => onPaint(i))} />
-        ))}
+        {drawing.parts.map((d, i) => {
+          const fill = fills[i] ?? '#ffffff'
+          return (
+            <path key={i} d={d} fill={fill} fillRule="evenodd" stroke={sheet && fill} strokeWidth={sheet && 2} onClick={onPaint && (() => onPaint(i))} />
+          )
+        })}
         <g pointerEvents="none">
           {drawing.lines?.map((d) => <path key={d} d={d} fill="none" />)}
           {drawing.dots?.map((d) => <path key={d} d={d} fill="#1f2937" stroke="none" />)}
+          {sheet && <image href={sheet.src} width={sheet.width} height={sheet.height} />}
         </g>
       </g>
     </svg>
@@ -35,13 +45,35 @@ export function Colorear({ id, go, onExit }: { id?: string; go: (id: string) => 
 const CHOOSE = '¿Qué dibujo quieres pintar?'
 
 function Galeria({ go, onExit }: { go: (id: string) => void; onExit: () => void }) {
+  // Se recuerda el tema para volver al mismo sitio después de pintar.
+  const [theme, setTheme] = useState(() => {
+    const saved = load('infantil:tema', '')
+    return THEMES.find((t) => t.id === saved) ?? THEMES[0]
+  })
   useEffect(() => {
     speak(CHOOSE)
   }, [])
   return (
     <KidScreen title="Colorear" say={CHOOSE} onBack={onExit}>
+      <div className="kid-themes">
+        {THEMES.map((t) => (
+          <button
+            key={t.id}
+            className={t === theme ? 'on' : ''}
+            aria-label={t.name}
+            aria-pressed={t === theme}
+            onClick={() => {
+              save('infantil:tema', t.id)
+              setTheme(t)
+              speak(t.name)
+            }}
+          >
+            {t.emoji}
+          </button>
+        ))}
+      </div>
       <div className="kid-gallery">
-        {DRAWINGS.map((d) => (
+        {theme.drawings.map((d) => (
           <button key={d.id} onClick={() => go(d.id)} aria-label={d.name}>
             <Picture drawing={d} fills={load<Fills>(key(d), {})} />
           </button>
@@ -111,7 +143,7 @@ function Lienzo({ drawing, onBack }: { drawing: Drawing; onBack: () => void }) {
 }
 
 const COLOR_NAMES: Record<string, string> = Object.fromEntries(
-  ['rojo', 'naranja', 'amarillo', 'verde claro', 'verde oscuro', 'azul claro', 'azul', 'morado', 'rosa', 'marrón', 'gris', 'blanco'].map(
+  ['rojo', 'naranja', 'amarillo', 'verde claro', 'verde oscuro', 'azul claro', 'azul', 'morado', 'rosa', 'marrón', 'gris', 'blanco', 'piel clara', 'piel morena'].map(
     (name, i) => [PALETTE[i], name],
   ),
 )
