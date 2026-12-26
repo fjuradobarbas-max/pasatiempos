@@ -7,6 +7,7 @@ import { Infantil } from './games/infantil/Infantil'
 import { unlockSound } from './games/infantil/voz'
 import { EntreLineas } from './games/entrelineas/EntreLineas'
 import { Impostor } from './games/impostor/Impostor'
+import { Faros } from './games/faros/Faros'
 import { Header } from './components/ui'
 import { Cuenta } from './screens/Cuenta'
 import { Ranking } from './screens/Ranking'
@@ -48,6 +49,7 @@ export default function App() {
   if (route === 'autodefinido') return <Crucigrama key="a" variant="autodefinido" onExit={() => go('')} />
   if (route === 'entre-lineas') return <EntreLineas onExit={() => go('')} />
   if (route === 'impostor') return <Impostor onExit={() => go('')} />
+  if (route === 'seis-faros') return <Faros onExit={() => go('')} />
   if (route === 'palabra-oculta') return <PalabraOculta onExit={() => go('')} />
 
   if (game) {
