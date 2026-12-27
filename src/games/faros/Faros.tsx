@@ -8,9 +8,6 @@ import {
   elegirPregunta,
   equipoActual,
   esFinal,
-  FICHAS,
-  MAX_EQUIPOS,
-  MIN_EQUIPOS,
   mover,
   nuevaPartida,
   pedirPista,
@@ -22,13 +19,23 @@ import {
   type Equipo,
   type Partida,
 } from './engine'
+import {
+  COLORES,
+  conColor,
+  FICHAS,
+  identidadNueva,
+  MAX_EQUIPOS,
+  MIN_EQUIPOS,
+  tema,
+  type Identidad,
+} from './equipos'
 import { PREGUNTAS } from './preguntas'
 import { DibujoFaro, Mapa } from './Mapa'
 import { destinos } from './tablero'
 import './faros.css'
 
 interface Ajustes {
-  nombres: string[]
+  equipos: Identidad[]
   meta: number
   /** Segundos para contestar; 0 es sin límite. */
   segundos: number
@@ -46,15 +53,22 @@ function hacerPregunta(p: Partida, categoria: CategoriaId): Partida {
   return preguntar(p, categoria, pregunta)
 }
 
+function leerAjustes(): Ajustes {
+  // Antes de poder elegir color y ficha solo se guardaban los nombres.
+  const { nombres = [], ...previos } = load<Partial<Ajustes> & { nombres?: string[] }>(AJUSTES, {})
+  const equipos = nombres.reduce<Identidad[]>((otros, n) => [...otros, identidadNueva(n, otros)], [])
+  return { equipos, meta: 6, segundos: 0, ...previos }
+}
+
+function leerPartida(): Partida | null {
+  const p = load<Partida | null>(PARTIDA, null)
+  return p && { ...p, equipos: conColor(p.equipos) }
+}
+
 export function Faros({ onExit }: { onExit: () => void }) {
-  const [ajustes, setAjustes] = useState<Ajustes>(() => ({
-    nombres: [],
-    meta: 6,
-    segundos: 0,
-    ...load<Partial<Ajustes>>(AJUSTES, {}),
-  }))
+  const [ajustes, setAjustes] = useState(leerAjustes)
   // Una partida es larga: si se cierra la app, sigue donde estaba.
-  const [partida, setPartida] = useState<Partida | null>(() => load<Partida | null>(PARTIDA, null))
+  const [partida, setPartida] = useState(leerPartida)
   const [saliendo, setSaliendo] = useState(false)
 
   useEffect(() => save(AJUSTES, ajustes), [ajustes])
@@ -63,17 +77,32 @@ export function Faros({ onExit }: { onExit: () => void }) {
     else remove(PARTIDA)
   }, [partida])
 
-  const empezar = () => setPartida(nuevaPartida(ajustes.nombres, ajustes.meta, azar()))
+  const color = partida ? equipoActual(partida).color : null
+  useEffect(() => {
+    if (!color) return
+    // La barra del móvil también se pone del color del equipo.
+    const barra = document.querySelector('meta[name="theme-color"]')
+    const antes = barra?.getAttribute('content')
+    barra?.setAttribute('content', color)
+    return () => {
+      if (antes) barra?.setAttribute('content', antes)
+    }
+  }, [color])
+
+  const empezar = () => setPartida(nuevaPartida(ajustes.equipos, ajustes.meta, azar()))
 
   if (!partida) return <Preparar ajustes={ajustes} onChange={setAjustes} onStart={empezar} onExit={onExit} />
 
+  const actual = equipoActual(partida)
   return (
-    <div className="screen">
+    <div className="screen far-tema" style={tema(actual.color)}>
+      <Fondo ficha={actual.ficha} />
       <Header title={TITULO} onBack={() => (partida.fase === 'fin' ? setPartida(null) : setSaliendo(true))} />
       {partida.fase === 'fin' ? (
         <div className="start">
-          <div className="win-emoji">{equipoActual(partida).ficha}</div>
-          <h2>¡Gana {equipoActual(partida).nombre}!</h2>
+          <Lluvia ficha={actual.ficha} />
+          <div className="win-emoji far-campeon">{actual.ficha}</div>
+          <h2>¡Gana {actual.nombre}!</h2>
           <p>Ha encendido sus faros y ha acertado la pregunta final en el puerto.</p>
           <Marcador partida={partida} />
           <button className="primary-btn" onClick={empezar}>
@@ -126,22 +155,25 @@ function Preparar({
 }) {
   const [nombre, setNombre] = useState('')
   const [error, setError] = useState('')
-  const { nombres, meta, segundos } = ajustes
-  const faltan = MIN_EQUIPOS - nombres.length
-  const lleno = nombres.length >= MAX_EQUIPOS
+  const [editando, setEditando] = useState<number | null>(null)
+  const { equipos, meta, segundos } = ajustes
+  const faltan = MIN_EQUIPOS - equipos.length
+  const lleno = equipos.length >= MAX_EQUIPOS
+  const guardar = (lista: Identidad[]) => onChange({ ...ajustes, equipos: lista })
 
   const anadir = (e: FormEvent) => {
     e.preventDefault()
+    const existe = (n: string) => equipos.some((x) => x.nombre.toLowerCase() === n.toLowerCase())
     let nuevo = nombre.trim()
     if (!nuevo) {
-      let n = nombres.length + 1
-      while (nombres.includes(`Equipo ${n}`)) n++
+      let n = equipos.length + 1
+      while (existe(`Equipo ${n}`)) n++
       nuevo = `Equipo ${n}`
     }
-    if (nombres.some((x) => x.toLowerCase() === nuevo.toLowerCase())) return setError(`Ya existe ${nuevo}.`)
+    if (existe(nuevo)) return setError(`Ya existe ${nuevo}.`)
     setError('')
     setNombre('')
-    onChange({ ...ajustes, nombres: [...nombres, nuevo] })
+    guardar([...equipos, identidadNueva(nuevo, equipos)])
   }
 
   return (
@@ -153,7 +185,7 @@ function Preparar({
           equipo tiene {PISTAS} pistas por partida: al gastar una, la pregunta muestra 4 opciones.
         </p>
         <section>
-          <h2>Equipos o jugadores ({nombres.length})</h2>
+          <h2>Equipos o jugadores ({equipos.length})</h2>
           <form className="imp-add" onSubmit={anadir}>
             <input
               value={nombre}
@@ -171,18 +203,29 @@ function Preparar({
           </form>
           {error && <p className="form-error">{error}</p>}
           <p className="muted small">De {MIN_EQUIPOS} a {MAX_EQUIPOS}. Cada nombre puede ser un equipo o una sola persona.</p>
-          <div className="imp-chips">
-            {nombres.map((n, i) => (
-              <button
-                key={n}
-                className="chip"
-                aria-label={`Quitar a ${n}`}
-                onClick={() => onChange({ ...ajustes, nombres: nombres.filter((x) => x !== n) })}
-              >
-                {FICHAS[i]} {n} ✕
-              </button>
+          {equipos.length > 0 && <p className="muted small">Toca un equipo para elegir su color y su emoji.</p>}
+          <div className="far-equipos">
+            {equipos.map((e, i) => (
+              <div key={e.nombre} style={tema(e.color)}>
+                <button className="far-equipo" aria-label={`Cambiar color y emoji de ${e.nombre}`} onClick={() => setEditando(i)}>
+                  <span>{e.ficha}</span>
+                  <b>{e.nombre}</b>
+                  <span aria-hidden="true">🎨</span>
+                </button>
+                <button className="far-quitar" aria-label={`Quitar a ${e.nombre}`} onClick={() => guardar(equipos.filter((x) => x !== e))}>
+                  ✕
+                </button>
+              </div>
             ))}
           </div>
+          {editando !== null && (
+            <Personalizar
+              equipo={equipos[editando]}
+              otros={equipos.filter((_, i) => i !== editando)}
+              onChange={(cambio) => guardar(equipos.map((e, i) => (i === editando ? { ...e, ...cambio } : e)))}
+              onClose={() => setEditando(null)}
+            />
+          )}
         </section>
         <section>
           <h2>Faros para ganar</h2>
@@ -225,6 +268,95 @@ function Preparar({
   )
 }
 
+function Personalizar({
+  equipo,
+  otros,
+  onChange,
+  onClose,
+}: {
+  equipo: Identidad
+  otros: Identidad[]
+  onChange: (cambio: Partial<Identidad>) => void
+  onClose: () => void
+}) {
+  return (
+    <div style={tema(equipo.color)}>
+      <Modal onClose={onClose}>
+        <div className="far-muestra">
+          <span key={equipo.ficha}>{equipo.ficha}</span>
+          <b>{equipo.nombre}</b>
+        </div>
+        <div className="far-colores" role="group" aria-label="Color">
+          {COLORES.map((c) => (
+            <button
+              key={c.id}
+              style={{ background: c.id }}
+              className={c.id === equipo.color ? 'on' : ''}
+              aria-label={c.nombre}
+              aria-pressed={c.id === equipo.color}
+              disabled={otros.some((o) => o.color === c.id)}
+              onClick={() => onChange({ color: c.id })}
+            />
+          ))}
+        </div>
+        <div className="far-fichas" role="group" aria-label="Emoji">
+          {FICHAS.map((f) => (
+            <button
+              key={f}
+              className={f === equipo.ficha ? 'on' : ''}
+              aria-pressed={f === equipo.ficha}
+              disabled={otros.some((o) => o.ficha === f)}
+              onClick={() => onChange({ ficha: f })}
+            >
+              {f}
+            </button>
+          ))}
+        </div>
+        <p className="muted small">Los apagados ya los tiene otro equipo.</p>
+        <button className="primary-btn" onClick={onClose}>
+          Listo
+        </button>
+      </Modal>
+    </div>
+  )
+}
+
+/** El emoji del equipo, flotando al fondo de la pantalla. */
+function Fondo({ ficha }: { ficha: string }) {
+  return (
+    <div className="far-fondo" aria-hidden="true">
+      {Array.from({ length: 10 }, (_, i) => (
+        <span key={i} style={{ left: `${(i * 37) % 95}%`, top: `${i * 10}%`, animationDelay: `${-i * 0.7}s` }}>
+          {ficha}
+        </span>
+      ))}
+    </div>
+  )
+}
+
+function Lluvia({ ficha }: { ficha: string }) {
+  return (
+    <div className="far-lluvia" aria-hidden="true">
+      {Array.from({ length: 24 }, (_, i) => (
+        <span key={i} style={{ left: `${(i * 41) % 97}%`, animationDelay: `${(i % 8) * 0.25}s` }}>
+          {['🎉', ficha, '⭐'][i % 3]}
+        </span>
+      ))}
+    </div>
+  )
+}
+
+/** Cartel breve antes de cada tirada: de quién es el turno o qué ha conseguido. */
+function Cartel({ equipo, aviso }: { equipo: Equipo; aviso: string }) {
+  const logro = aviso.match(/^¡[^!]+!/)?.[0]
+  return (
+    <div className="far-cartel" aria-hidden="true">
+      <span>{equipo.ficha}</span>
+      <b>{logro ?? `¡Turno de ${equipo.nombre}!`}</b>
+    </div>
+  )
+}
+
 function Faritos({ equipo }: { equipo: Equipo }) {
   return (
     <span className="far-faritos" role="img" aria-label={`${equipo.faros.length} faros encendidos`}>
@@ -244,7 +376,7 @@ function Marcador({ partida }: { partida: Partida }) {
   return (
     <div className="far-marcador" style={{ '--columnas': Math.min(4, partida.equipos.length) } as CSSProperties}>
       {partida.equipos.map((e, i) => (
-        <div key={e.ficha} className={i === partida.turno ? 'on' : ''}>
+        <div key={e.ficha} className={i === partida.turno ? 'on' : ''} style={tema(e.color)}>
           <span>{e.ficha}</span>
           <b>{e.nombre}</b>
           <small aria-label={`${e.pistas} pistas`}>💡{e.pistas}</small>
@@ -328,6 +460,7 @@ function Juego({ partida, segundos, onChange }: { partida: Partida; segundos: nu
         destinos={eligiendo ? [...rutas.keys()] : []}
         onElegir={(c) => setViaje({ camino: rutas.get(c)!, paso: 0 })}
       />
+      {fase === 'tirar' && <Cartel equipo={equipo} aviso={partida.aviso} />}
       <div className="far-mando">
         <Dado valor={cara ?? dado ?? 1} rodando={rodando} />
         <div aria-live="polite">

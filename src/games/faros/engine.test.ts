@@ -2,13 +2,16 @@ import { describe, expect, it } from 'vitest'
 import { createRng } from '../../lib/random'
 import { CATEGORIAS } from './categorias'
 import { categoriaDeCasilla, elegirPregunta, equipoActual, esFinal, mover, nuevaPartida, pedirPista, preguntar, responder, respuestaCorta, tirar, type Partida } from './engine'
+import { COLORES, conColor, FICHAS, identidadNueva, MAX_EQUIPOS, type Identidad } from './equipos'
 import { PREGUNTAS } from './preguntas'
 import { destinos, PUERTO, TABLERO } from './tablero'
 
 const Q = { texto: '¿?', respuesta: 'Sí (claro)', falsas: ['a', 'b', 'c'] }
 const faroDe = (id: string) => TABLERO.findIndex((c) => c.tipo === 'faro' && c.categoria === id)
+const gente = (...nombres: string[]) =>
+  nombres.reduce<Identidad[]>((otros, n) => [...otros, identidadNueva(n, otros)], [])
 const en = (casilla: number, faros: Partida['equipos'][0]['faros'] = []): Partida => {
-  const p = nuevaPartida(['A', 'B'], 6, () => 0)
+  const p = nuevaPartida(gente('A', 'B'), 6, () => 0)
   p.equipos[0] = { ...p.equipos[0], casilla, faros }
   return p
 }
@@ -99,7 +102,7 @@ describe('Reglas de Los Seis Faros', () => {
   it('las partidas completas terminan siempre', () => {
     for (let s = 1; s <= 60; s++) {
       const rng = createRng(s)
-      let p = nuevaPartida(['A', 'B', 'C'], s % 2 ? 6 : 3, rng)
+      let p = nuevaPartida(gente('A', 'B', 'C'), s % 2 ? 6 : 3, rng)
       let pasos = 0
       while (p.fase !== 'fin' && pasos++ < 50_000) {
         if (p.fase === 'tirar') p = tirar(p, rng)
@@ -113,6 +116,21 @@ describe('Reglas de Los Seis Faros', () => {
       expect(equipoActual(p).faros.length).toBeGreaterThanOrEqual(p.meta)
       expect(equipoActual(p).casilla).toBe(PUERTO)
     }
+  })
+})
+
+describe('Equipos de Los Seis Faros', () => {
+  it('cada equipo nuevo recibe un color y una ficha distintos', () => {
+    const todos = gente(...Array.from({ length: MAX_EQUIPOS }, (_, i) => `E${i}`))
+    expect(new Set(todos.map((e) => e.color)).size).toBe(MAX_EQUIPOS)
+    expect(new Set(todos.map((e) => e.ficha)).size).toBe(MAX_EQUIPOS)
+    expect(new Set(FICHAS).size).toBe(FICHAS.length)
+  })
+
+  it('las partidas guardadas sin color lo reciben sin pisar los elegidos', () => {
+    const [a, b, c] = conColor([{}, { color: COLORES[0].id }, {}])
+    expect(b.color).toBe(COLORES[0].id)
+    expect(new Set([a.color, b.color, c.color]).size).toBe(3)
   })
 })
 
