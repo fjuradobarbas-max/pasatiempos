@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { randomSeed, createRng } from '../../lib/random'
 import { SceneView } from '../diferencias/SceneView'
-import { KidBar, KidScreen, Party, Progress, useLevel, useSequence } from './comun'
-import { numberWord, PRAISE } from './datos'
+import { KidBar, KidScreen, Party, Progress, randomPraise, useLevel, useSequence } from './comun'
 import { differenceRound, type Level } from './engine'
+import { txt } from './textos'
 import { sound, speak, wait } from './voz'
 
 const rng = createRng(randomSeed())
@@ -18,7 +18,7 @@ export function DiferenciasInfantil({ onExit }: { onExit: () => void }) {
   const [party, setParty] = useState(false)
   const sequence = useSequence()
   const { scene, modified, differences } = round
-  const say = `Los dos dibujos no son iguales. Busca ${numberWord(differences.length)} cosas distintas y tócalas.`
+  const say = txt().diffSay(differences.length)
 
   useEffect(() => {
     speak(say)
@@ -34,7 +34,7 @@ export function DiferenciasInfantil({ onExit }: { onExit: () => void }) {
     setFound([])
     setHint(null)
     setParty(false)
-    speak(`Busca ${numberWord(next.differences.length)} cosas distintas.`)
+    speak(txt().diffShort(next.differences.length))
   }
 
   const tap = async (x: number, y: number) => {
@@ -47,7 +47,7 @@ export function DiferenciasInfantil({ onExit }: { onExit: () => void }) {
     if (!hit) {
       if (near.length) return // ya encontrada
       sound.soft()
-      speak('Ahí son iguales. ¡Sigue buscando!')
+      speak(txt().diffMiss)
       return
     }
     const active = sequence()
@@ -55,12 +55,12 @@ export function DiferenciasInfantil({ onExit }: { onExit: () => void }) {
     setFound([...found, hit.id])
     setHint(null)
     sound.good()
-    const praise = PRAISE[Math.floor(rng() * PRAISE.length)]
+    const praise = randomPraise(rng)
     if (left > 0) {
-      speak(`${praise} ${left === 1 ? 'Queda una' : `Quedan ${numberWord(left)}`}.`)
+      speak(`${praise} ${txt().diffLeft(left)}`)
       return
     }
-    await Promise.all([speak('¡Las has encontrado todas!'), wait(1500)])
+    await Promise.all([speak(txt().diffAll), wait(1500)])
     if (active()) setParty(true)
   }
 
@@ -68,7 +68,7 @@ export function DiferenciasInfantil({ onExit }: { onExit: () => void }) {
     const next = differences.find((d) => !found.includes(d.id))
     if (!next) return
     setHint(next.id)
-    speak('Mira dentro del círculo. ¿Qué ha cambiado?')
+    speak(txt().diffHint)
   }
 
   const marks = differences
@@ -76,7 +76,7 @@ export function DiferenciasInfantil({ onExit }: { onExit: () => void }) {
     .map((d) => ({ ...d, kind: found.includes(d.id) ? ('found' as const) : ('hint' as const) }))
 
   return (
-    <KidScreen title="Diferencias" say={say} onBack={onExit}>
+    <KidScreen title={txt().games.diferencias} say={say} onBack={onExit}>
       <KidBar level={level} onLevel={restart} onHelp={help} />
       <Progress done={found.length} total={differences.length} />
       <div className="kid-scenes">

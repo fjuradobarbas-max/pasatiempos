@@ -1,35 +1,17 @@
 import { useEffect, useState } from 'react'
 import { randomSeed, createRng } from '../../lib/random'
-import { KidBar, KidScreen, Party, Progress, ROUNDS, useLevel, useSequence } from './comun'
-import { countWord, numberWord, PRAISE, quantity } from './datos'
-import { countRound, sumRound, type Level, type NumberRound } from './engine'
+import { KidBar, KidScreen, Party, Progress, randomPraise, ROUNDS, useLevel, useSequence } from './comun'
+import { countRound, sumRound, type Level } from './engine'
+import { txt } from './textos'
 import { sound, speak, wait } from './voz'
 
 const rng = createRng(randomSeed())
 
-function question({ thing, sum }: NumberRound): string {
-  const many = thing.fem ? 'Cuántas' : 'Cuántos'
-  if (!sum) return `¿${many} ${thing.many} hay?`
-  const start = `Hay ${quantity(sum.a, thing)}`
-  // Sin el nombre detrás: «se va uno», «vienen dos más».
-  const b = thing.fem ? countWord(sum.b, thing) : numberWord(sum.b)
-  if (sum.op === '+') return `${start} y ${sum.b === 1 ? 'viene' : 'vienen'} ${b} más. ¿${many} hay en total?`
-  return `${start} y se ${sum.b === 1 ? 'va' : 'van'} ${b}. ¿${many} quedan?`
-}
-
-function solution({ thing, n, sum }: NumberRound): string {
-  if (!sum) return `Hay ${quantity(n, thing)}.`
-  return `${numberWord(sum.a)} ${sum.op === '+' ? 'más' : 'menos'} ${numberWord(sum.b)} ${n === 1 ? 'es' : 'son'} ${numberWord(n)}.`
-}
-
-const MODES = {
-  contar: { title: 'Contar', create: countRound },
-  sumas: { title: 'Sumar y restar', create: sumRound },
-}
+const MODES = { contar: countRound, sumas: sumRound }
 
 /** Contar y Sumar y restar: el mismo juego de contar dibujos y elegir el número. */
 export function Numeros({ mode, onExit }: { mode: keyof typeof MODES; onExit: () => void }) {
-  const { title, create } = MODES[mode]
+  const create = MODES[mode]
   const [level, setLevel] = useLevel(mode)
   const [round, setRound] = useState(() => create(level, rng))
   /** Dibujos ya contados, en orden de toque. */
@@ -39,7 +21,7 @@ export function Numeros({ mode, onExit }: { mode: keyof typeof MODES; onExit: ()
   const [wins, setWins] = useState(0)
   const [party, setParty] = useState(false)
   const sequence = useSequence()
-  const instructions = `${question(round)} Puedes tocar los dibujos para contarlos. Después toca el número.`
+  const instructions = `${txt().question(round)} ${txt().countHow}`
 
   useEffect(() => {
     speak(instructions)
@@ -53,7 +35,7 @@ export function Numeros({ mode, onExit }: { mode: keyof typeof MODES; onExit: ()
     setCounted([])
     setWrong([])
     setSolved(false)
-    speak(question(r))
+    speak(txt().question(r))
   }
 
   const restart = (l: Level) => {
@@ -70,20 +52,20 @@ export function Numeros({ mode, onExit }: { mode: keyof typeof MODES; onExit: ()
     const at = counted.indexOf(i)
     if (at < 0) setCounted([...counted, i])
     sound.tap()
-    speak(numberWord(at < 0 ? counted.length + 1 : at + 1))
+    speak(txt().number(at < 0 ? counted.length + 1 : at + 1))
   }
 
   const help = async () => {
     if (solved) return
     const active = sequence()
     setCounted([])
-    await speak('Vamos a contar juntos.')
+    await speak(txt().countTogether)
     // Las cantidades grandes están en filas de diez: se cuentan de diez en diez y luego los sueltos.
     for (let i = 0; i < round.n; ) {
       if (!active()) return
       i += round.n > 20 && round.n - i >= 10 ? 10 : 1
       setCounted(Array.from({ length: i }, (_, k) => k))
-      await Promise.all([speak(numberWord(i)), wait(600)])
+      await Promise.all([speak(txt().number(i)), wait(600)])
     }
   }
 
@@ -94,14 +76,14 @@ export function Numeros({ mode, onExit }: { mode: keyof typeof MODES; onExit: ()
       setWrong([...wrong, n])
       setCounted([])
       sound.soft()
-      speak(`${numberWord(n)} no. ¡Cuéntalos otra vez!`)
+      speak(txt().countWrong(n))
       return
     }
     setSolved(true)
     setWins(wins + 1)
     sound.good()
-    const praise = PRAISE[Math.floor(rng() * PRAISE.length)]
-    await Promise.all([speak(`${praise} ${solution(round)}`), wait(1800)])
+    const praise = randomPraise(rng)
+    await Promise.all([speak(`${praise} ${txt().solution(round)}`), wait(1800)])
     if (!active()) return
     if (wins + 1 === ROUNDS) setParty(true)
     else next(level)
@@ -114,7 +96,7 @@ export function Numeros({ mode, onExit }: { mode: keyof typeof MODES; onExit: ()
   const size = total > 20 ? 'crowd' : total > 10 ? 'many' : total > 4 ? 'some' : 'few'
 
   return (
-    <KidScreen title={title} say={instructions} onBack={onExit}>
+    <KidScreen title={txt().games[mode]} say={instructions} onBack={onExit}>
       <KidBar level={level} onLevel={restart} onHelp={help} />
       <Progress done={wins} />
       {round.sum && (
@@ -136,7 +118,7 @@ export function Numeros({ mode, onExit }: { mode: keyof typeof MODES; onExit: ()
                   className={`${at >= 0 ? 'counted' : ''} ${gone ? 'gone' : ''}`}
                   disabled={gone}
                   onClick={() => count(i)}
-                  aria-label={gone ? `${round.thing.one} que se va` : round.thing.one}
+                  aria-label={gone ? txt().gone(round.thing) : txt().thing(round.thing)}
                 >
                   {round.thing.emoji}
                   {at >= 0 && <b>{at + 1}</b>}
@@ -152,7 +134,7 @@ export function Numeros({ mode, onExit }: { mode: keyof typeof MODES; onExit: ()
             key={n}
             className={`${wrong.includes(n) ? 'faded' : ''} ${solved && n === round.n ? 'matched' : ''}`}
             onClick={() => answer(n)}
-            aria-label={`Número ${n}`}
+            aria-label={txt().numberLabel(n)}
           >
             {n}
           </button>

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { load, save } from '../../lib/storage'
 import { KidScreen } from './comun'
 import { DRAWINGS, PALETTE, THEMES, type Drawing } from './dibujos'
+import { txt } from './textos'
 import { sound, speak } from './voz'
 
 type Fills = Record<number, string>
@@ -14,7 +15,7 @@ function Picture({ drawing, fills, onPaint }: { drawing: Drawing; fills: Fills; 
       viewBox={sheet ? `0 0 ${sheet.width} ${sheet.height}` : '0 0 300 300'}
       className={`kid-picture ${sheet ? 'sheet' : ''}`}
       role="img"
-      aria-label={drawing.name}
+      aria-label={txt().drawing(drawing)}
     >
       <g stroke="#1f2937" strokeWidth="4" strokeLinejoin="round" strokeLinecap="round">
         {drawing.parts.map((d, i) => {
@@ -42,8 +43,6 @@ export function Colorear({ id, go, onExit }: { id?: string; go: (id: string) => 
   )
 }
 
-const CHOOSE = '¿Qué dibujo quieres pintar?'
-
 function Galeria({ go, onExit }: { go: (id: string) => void; onExit: () => void }) {
   // Se recuerda el tema para volver al mismo sitio después de pintar.
   const [theme, setTheme] = useState(() => {
@@ -51,21 +50,21 @@ function Galeria({ go, onExit }: { go: (id: string) => void; onExit: () => void 
     return THEMES.find((t) => t.id === saved) ?? THEMES[0]
   })
   useEffect(() => {
-    speak(CHOOSE)
+    speak(txt().colorChoose)
   }, [])
   return (
-    <KidScreen title="Colorear" say={CHOOSE} onBack={onExit}>
+    <KidScreen title={txt().games.colorear} say={txt().colorChoose} onBack={onExit}>
       <div className="kid-themes">
         {THEMES.map((t) => (
           <button
             key={t.id}
             className={t === theme ? 'on' : ''}
-            aria-label={t.name}
+            aria-label={txt().theme(t)}
             aria-pressed={t === theme}
             onClick={() => {
               save('infantil:tema', t.id)
               setTheme(t)
-              speak(t.name)
+              speak(txt().theme(t))
             }}
           >
             {t.emoji}
@@ -74,7 +73,7 @@ function Galeria({ go, onExit }: { go: (id: string) => void; onExit: () => void 
       </div>
       <div className="kid-gallery">
         {theme.drawings.map((d) => (
-          <button key={d.id} onClick={() => go(d.id)} aria-label={d.name}>
+          <button key={d.id} onClick={() => go(d.id)} aria-label={txt().drawing(d)}>
             <Picture drawing={d} fills={load<Fills>(key(d), {})} />
           </button>
         ))}
@@ -88,7 +87,7 @@ function Lienzo({ drawing, onBack }: { drawing: Drawing; onBack: () => void }) {
   // El último elemento es lo que se ve; los anteriores permiten deshacer, también el borrado.
   const [history, setHistory] = useState<Fills[]>(() => [load<Fills>(key(drawing), {})])
   const fills = history[history.length - 1]
-  const say = `Vamos a pintar ${drawing.name}. Elige un color y toca el dibujo.`
+  const say = txt().colorSay(drawing)
 
   useEffect(() => {
     speak(say)
@@ -98,7 +97,7 @@ function Lienzo({ drawing, onBack }: { drawing: Drawing; onBack: () => void }) {
   const push = (f: Fills) => setHistory((h) => [...h.slice(-50), f])
 
   return (
-    <KidScreen title="Colorear" say={say} onBack={onBack}>
+    <KidScreen title={txt().games.colorear} say={say} onBack={onBack}>
       <Picture
         drawing={drawing}
         fills={fills}
@@ -109,31 +108,31 @@ function Lienzo({ drawing, onBack }: { drawing: Drawing; onBack: () => void }) {
         }}
       />
       <div className="kid-palette">
-        {PALETTE.map((c) => (
+        {PALETTE.map((c, i) => (
           <button
             key={c}
             className={c === color ? 'on' : ''}
             style={{ background: c }}
             onClick={() => setColor(c)}
-            aria-label={`Color ${COLOR_NAMES[c]}`}
+            aria-label={txt().color(txt().colors[i])}
             aria-pressed={c === color}
           />
         ))}
       </div>
       <div className="kid-paint-tools">
-        <button className="kid-big" onClick={() => setHistory((h) => h.slice(0, -1))} disabled={history.length < 2} aria-label="Deshacer">
+        <button className="kid-big" onClick={() => setHistory((h) => h.slice(0, -1))} disabled={history.length < 2} aria-label={txt().undo}>
           ↩️
         </button>
-        <button className="kid-big" onClick={() => push({})} disabled={!Object.keys(fills).length} aria-label="Borrar todo">
+        <button className="kid-big" onClick={() => push({})} disabled={!Object.keys(fills).length} aria-label={txt().erase}>
           🧽
         </button>
         <button
           className="kid-big go"
           onClick={() => {
             sound.party()
-            speak('¡Qué bonito te ha quedado!')
+            speak(txt().pretty)
           }}
-          aria-label="Terminado"
+          aria-label={txt().finished}
         >
           👏
         </button>
@@ -141,9 +140,3 @@ function Lienzo({ drawing, onBack }: { drawing: Drawing; onBack: () => void }) {
     </KidScreen>
   )
 }
-
-const COLOR_NAMES: Record<string, string> = Object.fromEntries(
-  ['rojo', 'naranja', 'amarillo', 'verde claro', 'verde oscuro', 'azul claro', 'azul', 'morado', 'rosa', 'marrón', 'gris', 'blanco', 'piel clara', 'piel morena'].map(
-    (name, i) => [PALETTE[i], name],
-  ),
-)

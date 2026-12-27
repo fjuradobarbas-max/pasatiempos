@@ -1,4 +1,5 @@
 import { load, save } from '../../lib/storage'
+import { getLang, type Lang } from './idioma'
 
 // Voz y sonidos de la zona infantil: todo se explica en voz alta para no tener que leer.
 
@@ -16,10 +17,13 @@ export function setMuted(value: boolean): void {
 
 const synth = (): SpeechSynthesis | null => ('speechSynthesis' in window ? window.speechSynthesis : null)
 
-function spanishVoice(): SpeechSynthesisVoice | undefined {
+const ACCENTS: Record<Lang, string> = { es: 'es-ES', en: 'en-GB' }
+
+function pickVoice(): SpeechSynthesisVoice | undefined {
+  const wanted = getLang()
   const voices = synth()?.getVoices() ?? []
   const lang = (v: SpeechSynthesisVoice) => v.lang.replace('_', '-').toLowerCase()
-  return voices.find((v) => lang(v) === 'es-es') ?? voices.find((v) => lang(v).startsWith('es'))
+  return voices.find((v) => lang(v) === ACCENTS[wanted].toLowerCase()) ?? voices.find((v) => lang(v).startsWith(wanted))
 }
 
 /** iPhone solo permite voz y sonido si empiezan durante un toque: se llama en cada toque. */
@@ -46,8 +50,8 @@ export function speak(text: string): Promise<void> {
   s.cancel()
   return new Promise((resolve) => {
     const u = new SpeechSynthesisUtterance(text)
-    u.lang = 'es-ES'
-    const voice = spanishVoice()
+    u.lang = ACCENTS[getLang()]
+    const voice = pickVoice()
     if (voice) u.voice = voice
     u.rate = 0.9
     u.pitch = 1.1
