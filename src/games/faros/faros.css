@@ -1,0 +1,182 @@
+.far-juego {
+  /* Todo a la vista sin desplazarse: el mapa ocupa lo que sobra. */
+  height: calc(100dvh - 92px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  min-height: 420px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.far-mapa {
+  display: block;
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  user-select: none;
+}
+.far-icono {
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+.far-posible {
+  cursor: pointer;
+  outline: none;
+}
+.far-aro {
+  fill: rgb(253 224 71 / 0.35);
+  stroke: #fde047;
+  stroke-width: 3;
+  animation: far-latido 1s ease-in-out infinite alternate;
+}
+@keyframes far-latido {
+  to {
+    transform: scale(1.12);
+  }
+}
+.far-ficha {
+  pointer-events: none;
+  transition: transform 0.2s;
+}
+.far-marcador {
+  display: grid;
+  grid-template-columns: repeat(var(--columnas), minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+}
+.far-marcador > div {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 4px;
+  padding: 4px 6px;
+  border-radius: 12px;
+  background: var(--card);
+  border: 2px solid var(--line);
+  text-align: left;
+}
+.far-marcador > .on {
+  border-color: var(--accent);
+}
+.far-marcador b {
+  font-size: 0.72rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.far-marcador small {
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+.far-faritos {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+}
+.far-faritos svg {
+  width: 15%;
+  height: 20px;
+}
+.far-mando {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 58px;
+}
+.far-mando > div {
+  flex: 1;
+  min-width: 0;
+}
+.far-mando b {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.far-mando small {
+  color: var(--muted);
+}
+.far-dado {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  width: 54px;
+  height: 54px;
+  padding: 8px;
+  border-radius: 13px;
+  background: #fff;
+  border: 2px solid #0b3a5b;
+}
+.far-dado i {
+  margin: 2px;
+  border-radius: 50%;
+}
+.far-dado .on {
+  background: #0b3a5b;
+}
+.far-dado.rodando {
+  animation: far-rodar 0.4s linear infinite;
+}
+@keyframes far-rodar {
+  50% {
+    transform: translateY(-9px) rotate(180deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+.far-opciones {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.far-categoria,
+.far-cinta,
+.far-leyenda span {
+  color: #fff;
+  font-weight: 700;
+  border-radius: 12px;
+  padding: 11px 12px;
+}
+.far-leyenda {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.far-leyenda span {
+  font-size: 0.85rem;
+}
+.far-opcion {
+  padding: 12px;
+  border-radius: 12px;
+  border: 2px solid var(--line);
+  background: var(--card);
+  color: var(--text);
+  font-weight: 600;
+}
+.far-opcion.buena {
+  border-color: #15803d;
+  background: color-mix(in srgb, #15803d 20%, var(--card));
+}
+.far-opcion.mala {
+  border-color: var(--error);
+  background: color-mix(in srgb, var(--error) 18%, var(--card));
+}
+.far-texto {
+  font-size: 1.3rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.far-respuesta {
+  padding: 12px;
+  border-radius: 12px;
+  font-size: 1.2rem;
+  font-weight: 800;
+  background: color-mix(in srgb, var(--accent) 16%, var(--card));
+}
+@media (prefers-reduced-motion: reduce) {
+  .far-aro,
+  .far-dado.rodando {
+    animation: none;
+  }
+  .far-ficha {
+    transition: none;
+  }
+}

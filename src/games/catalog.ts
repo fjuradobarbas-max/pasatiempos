@@ -87,6 +87,14 @@ const ALL_GAMES: GameInfo[] = [
     ready: true,
   },
   {
+    id: 'seis-faros',
+    name: 'Los Seis Faros',
+    description: 'Preguntas difíciles por equipos',
+    emoji: '⛵',
+    colors: ['#0e7490', '#0b3a5b'],
+    ready: true,
+  },
+  {
     id: 'logica',
     name: 'Lógica',
     description: 'Próximamente',
