@@ -100,13 +100,14 @@ describe('zona infantil', () => {
     }
   })
 
-  it('Leer tiene una sola respuesta y no repite palabra seguida', () => {
+  it.each(['es', 'en'] as const)('Leer (%s) tiene una sola respuesta y no repite palabra seguida', (lang) => {
     for (const level of LEVELS) {
       let last: ReadRound | undefined
       for (let s = 0; s < 300; s++) {
-        const r: ReadRound = readRound(level, createRng(s), last)
+        const r: ReadRound = readRound(level, createRng(s), last, lang)
         if (r.kind === 'formar') {
           expect(r.pieces.length).toBeGreaterThanOrEqual(3)
+          expect(new Set(r.pieces).size).toBe(r.pieces.length)
           for (const x of r.words[0].syllables) expect(r.pieces).toContain(x)
         } else {
           const text = (o: typeof r.words) => o.map((w) => w.emoji).join()

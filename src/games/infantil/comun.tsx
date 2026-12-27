@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import type { Rng } from '../../lib/random'
 import { load, save } from '../../lib/storage'
 import type { Level } from './engine'
+import { txt } from './textos'
 import { isMuted, setMuted, sound, speak, stopSpeaking, unlockSound } from './voz'
 
 /** Marco de todas las pantallas infantiles: volver, silencio y repetir la explicación. */
@@ -21,13 +23,13 @@ export function KidScreen({
     <div className="kid" onPointerDownCapture={unlockSound} onClickCapture={unlockSound}>
       <div className="kid-inner">
         <header className="kid-top">
-          <button className="kid-round" onClick={onBack} aria-label="Volver">
+          <button className="kid-round" onClick={onBack} aria-label={txt().back}>
             ⬅️
           </button>
           <h1>{title}</h1>
           <button
             className="kid-round"
-            aria-label={muted ? 'Activar la voz' : 'Silenciar'}
+            aria-label={muted ? txt().voiceOn : txt().voiceOff}
             onClick={() => {
               setMuted(!muted)
               setMute(!muted)
@@ -35,7 +37,7 @@ export function KidScreen({
           >
             {muted ? '🔇' : '🔊'}
           </button>
-          <button className="kid-round" onClick={() => speak(say)} aria-label="Repetir la explicación" disabled={muted}>
+          <button className="kid-round" onClick={() => speak(say)} aria-label={txt().repeat} disabled={muted}>
             👂
           </button>
         </header>
@@ -56,8 +58,6 @@ export function useLevel(game: string): [Level, (l: Level) => void] {
   ]
 }
 
-const LEVEL_NAMES: Record<Level, string> = { 1: 'Fácil', 2: 'Medio', 3: 'Difícil' }
-
 /** Nivel con estrellas (sin leer) y botón de ayuda. */
 export function KidBar({ level, onLevel, onHelp }: { level: Level; onLevel: (l: Level) => void; onHelp: () => void }) {
   return (
@@ -66,25 +66,30 @@ export function KidBar({ level, onLevel, onHelp }: { level: Level; onLevel: (l: 
         <button
           key={l}
           className={`kid-level ${l === level ? 'on' : ''}`}
-          aria-label={`Nivel ${LEVEL_NAMES[l]}`}
+          aria-label={txt().levels[l - 1]}
           aria-pressed={l === level}
           onClick={() => onLevel(l)}
         >
           {'⭐'.repeat(l)}
         </button>
       ))}
-      <button className="kid-level kid-help" onClick={onHelp} aria-label="Ayuda">
+      <button className="kid-level kid-help" onClick={onHelp} aria-label={txt().help}>
         💡
       </button>
     </div>
   )
 }
 
+export function randomPraise(rng: Rng): string {
+  const { praise } = txt()
+  return praise[Math.floor(rng() * praise.length)]
+}
+
 export const ROUNDS = 5
 
 export function Progress({ done, total = ROUNDS }: { done: number; total?: number }) {
   return (
-    <div className="kid-progress" aria-label={`${done} de ${total}`}>
+    <div className="kid-progress" aria-label={txt().progress(done, total)}>
       {Array.from({ length: total }, (_, i) => (
         <span key={i} className={i < done ? 'won' : ''}>
           ⭐
@@ -99,7 +104,7 @@ const CONFETTI = ['🎉', '🎈', '⭐', '🎊', '💛', '🌈']
 export function Party({ onAgain, onExit }: { onAgain: () => void; onExit: () => void }) {
   useEffect(() => {
     sound.party()
-    speak('¡Bravo! ¡Lo has conseguido! ¿Jugamos otra vez?')
+    speak(txt().partySay)
   }, [])
   return (
     <div className="kid-party">
@@ -109,12 +114,12 @@ export function Party({ onAgain, onExit }: { onAgain: () => void; onExit: () => 
         </i>
       ))}
       <div className="kid-trophy">🏆</div>
-      <h2>¡Bravo!</h2>
+      <h2>{txt().bravo}</h2>
       <div className="kid-party-actions">
-        <button className="kid-big go" onClick={onAgain} aria-label="Otra vez">
+        <button className="kid-big go" onClick={onAgain} aria-label={txt().again}>
           🔄
         </button>
-        <button className="kid-big" onClick={onExit} aria-label="Más juegos">
+        <button className="kid-big" onClick={onExit} aria-label={txt().moreGames}>
           🏠
         </button>
       </div>

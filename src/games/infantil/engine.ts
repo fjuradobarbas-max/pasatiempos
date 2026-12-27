@@ -1,7 +1,8 @@
 import { shuffle, type Rng } from '../../lib/random'
 import { COUNTABLE, DECKS, GROUPS, type Group, type Thing } from './datos'
 import { bounds, generateScene, W, type Difference, type Kind, type Scene } from '../diferencias/scene'
-import { LONG_WORDS, SHORT_WORDS, type Word } from './palabras'
+import type { Lang } from './idioma'
+import { WORDS, type Word } from './palabras'
 
 export type Level = 1 | 2 | 3
 
@@ -152,21 +153,22 @@ export function differenceRound(level: Level, rng: Rng): DifferenceRound {
 export type ReadRound =
   /** Leer una palabra (o «la vaca y el pato») y tocar su dibujo. */
   | { kind: 'elegir'; words: Word[]; options: Word[][] }
-  /** Ver un dibujo y ordenar sus sílabas. */
+  /** Ver un dibujo y ordenar sus sílabas (en inglés, sus letras). */
   | { kind: 'formar'; words: [Word]; pieces: string[] }
 
-export function readRound(level: Level, rng: Rng, last?: ReadRound): ReadRound {
+export function readRound(level: Level, rng: Rng, last?: ReadRound, lang: Lang = 'es'): ReadRound {
+  const { short, long, build } = WORDS[lang]
   const fresh = (list: Word[]) => shuffle(list.filter((w) => !last?.words.includes(w)), rng)
   if (level === 1) {
-    const three = fresh(SHORT_WORDS).slice(0, 3)
+    const three = fresh(short).slice(0, 3)
     return { kind: 'elegir', words: [three[0]], options: shuffle(three.map((w) => [w]), rng) }
   }
   if (level === 2) {
-    const word = fresh([...SHORT_WORDS, ...LONG_WORDS].filter((w) => w.syllables.length > 1))[0]
-    const extra = shuffle(SHORT_WORDS.flatMap((w) => w.syllables), rng).filter((s) => !word.syllables.includes(s))
-    const pieces = [...word.syllables, ...extra.slice(0, Math.max(0, 3 - word.syllables.length))]
+    const word = fresh(build)[0]
+    const extra = shuffle([...new Set(short.flatMap((w) => w.syllables))], rng).filter((s) => !word.syllables.includes(s))
+    const pieces = [...word.syllables, ...extra.slice(0, Math.max(0, (lang === 'en' ? 4 : 3) - word.syllables.length))]
     return { kind: 'formar', words: [word], pieces: shuffle(pieces, rng) }
   }
-  const [a, b, c, d] = fresh([...SHORT_WORDS, ...LONG_WORDS])
+  const [a, b, c, d] = fresh([...short, ...long])
   return { kind: 'elegir', words: [a, b], options: shuffle([[a, b], [a, c], [d, b]], rng) }
 }

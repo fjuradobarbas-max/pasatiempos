@@ -1,5 +1,8 @@
+import type { Lang } from './idioma'
+
 export interface Word {
   emoji: string
+  /** Sílabas; en inglés, letras. */
   syllables: string[]
   fem: boolean
 }
@@ -13,7 +16,7 @@ const w = (emoji: string, syllables: string, gender: 'm' | 'f'): Word => ({
 export const wordText = (x: Word) => x.syllables.join('')
 
 /** Palabras cortas, de una o dos sílabas. */
-export const SHORT_WORDS: Word[] = [
+const SHORT_WORDS: Word[] = [
   w('🦆', 'pa-to', 'm'),
   w('🐱', 'ga-to', 'm'),
   w('🐮', 'va-ca', 'f'),
@@ -54,7 +57,7 @@ export const SHORT_WORDS: Word[] = [
 ]
 
 /** De tres o cuatro sílabas. */
-export const LONG_WORDS: Word[] = [
+const LONG_WORDS: Word[] = [
   w('🍅', 'to-ma-te', 'm'),
   w('👞', 'za-pa-to', 'm'),
   w('🐰', 'co-ne-jo', 'm'),
@@ -78,3 +81,72 @@ export const LONG_WORDS: Word[] = [
   w('👗', 'ves-ti-do', 'm'),
   w('🚀', 'co-he-te', 'm'),
 ]
+
+const e = (emoji: string, word: string): Word => ({ emoji, syllables: [...word], fem: false })
+
+/** Inglés: palabras muy básicas de tres o cuatro letras. */
+const SHORT_ENGLISH: Word[] = [
+  e('🐱', 'cat'),
+  e('🐶', 'dog'),
+  e('🐷', 'pig'),
+  e('🐮', 'cow'),
+  e('🐔', 'hen'),
+  e('🦊', 'fox'),
+  e('🐝', 'bee'),
+  e('🐜', 'ant'),
+  e('🚌', 'bus'),
+  e('🚗', 'car'),
+  e('☀️', 'sun'),
+  e('☕', 'cup'),
+  e('🎩', 'hat'),
+  e('🛏️', 'bed'),
+  e('📦', 'box'),
+  e('🥚', 'egg'),
+  e('🔑', 'key'),
+  e('🦆', 'duck'),
+  e('🐸', 'frog'),
+  e('🐠', 'fish'),
+  e('🥛', 'milk'),
+  e('🌙', 'moon'),
+  e('⭐', 'star'),
+  e('🌳', 'tree'),
+  e('📖', 'book'),
+  e('⚽', 'ball'),
+  e('🐻', 'bear'),
+  e('🦁', 'lion'),
+  e('⛵', 'boat'),
+  e('🎂', 'cake'),
+  e('👟', 'shoe'),
+  e('✋', 'hand'),
+]
+
+const LONG_ENGLISH: Word[] = [
+  e('🍎', 'apple'),
+  e('🍌', 'banana'),
+  e('🐯', 'tiger'),
+  e('🐵', 'monkey'),
+  e('🐰', 'rabbit'),
+  e('🌸', 'flower'),
+  e('🎸', 'guitar'),
+  e('🚀', 'rocket'),
+  e('🚂', 'train'),
+  e('🧀', 'cheese'),
+  e('🦓', 'zebra'),
+  e('🐭', 'mouse'),
+  e('🐴', 'horse'),
+  e('🐑', 'sheep'),
+  e('🐳', 'whale'),
+  e('🍕', 'pizza'),
+  e('🍋', 'lemon'),
+  e('🍅', 'tomato'),
+  e('🏠', 'house'),
+  e('🍞', 'bread'),
+]
+
+const noRepeats = (x: Word) => new Set(x.syllables).size === x.syllables.length
+
+/** `build`: palabras para formar por trozos en el nivel 2. */
+export const WORDS: Record<Lang, { short: Word[]; long: Word[]; build: Word[] }> = {
+  es: { short: SHORT_WORDS, long: LONG_WORDS, build: [...SHORT_WORDS, ...LONG_WORDS].filter((x) => x.syllables.length > 1) },
+  en: { short: SHORT_ENGLISH, long: LONG_ENGLISH, build: SHORT_ENGLISH.filter(noRepeats) },
+}

@@ -216,5 +216,3 @@ export function countWord(n: number, x: Thing): string {
 export const withArticle = (x: Thing) => `${x.fem ? 'la' : 'el'} ${x.one}`
 
 export const quantity = (n: number, x: Thing) => `${countWord(n, x)} ${n === 1 ? x.one : x.many}`
-
-export const PRAISE = ['¡Muy bien!', '¡Genial!', '¡Bravo!', '¡Fantástico!', '¡Lo has conseguido!', '¡Estupendo!']

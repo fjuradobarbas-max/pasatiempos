@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Colorear } from './Colorear'
 import { KidScreen } from './comun'
 import { DiferenciasInfantil } from './Diferencias'
@@ -6,20 +6,25 @@ import { Leer } from './Leer'
 import { Numeros } from './Numeros'
 import { Parejas } from './Parejas'
 import { QueSobra } from './QueSobra'
+import { getLang, setLang, type Lang } from './idioma'
+import { txt } from './textos'
 import { speak } from './voz'
 import './infantil.css'
 
 const GAMES = [
-  { id: 'parejas', name: 'Parejas', emoji: '🃏', color: '#f472b6' },
-  { id: 'que-sobra', name: '¿Qué sobra?', emoji: '🤔', color: '#fb923c' },
-  { id: 'contar', name: 'Contar', emoji: '🔢', color: '#38bdf8' },
-  { id: 'sumas', name: 'Sumar y restar', emoji: '➕', color: '#a78bfa' },
-  { id: 'leer', name: 'Leer', emoji: '📖', color: '#facc15' },
-  { id: 'diferencias', name: 'Diferencias', emoji: '🔍', color: '#2dd4bf' },
-  { id: 'colorear', name: 'Colorear', emoji: '🎨', color: '#4ade80' },
-]
+  { id: 'parejas', emoji: '🃏', color: '#f472b6' },
+  { id: 'que-sobra', emoji: '🤔', color: '#fb923c' },
+  { id: 'contar', emoji: '🔢', color: '#38bdf8' },
+  { id: 'sumas', emoji: '➕', color: '#a78bfa' },
+  { id: 'leer', emoji: '📖', color: '#facc15' },
+  { id: 'diferencias', emoji: '🔍', color: '#2dd4bf' },
+  { id: 'colorear', emoji: '🎨', color: '#4ade80' },
+] as const
 
-const SAY = '¿A qué quieres jugar? Parejas, qué sobra, contar, sumar y restar, leer, diferencias, o colorear.'
+const LANGS: { id: Lang; name: string; flag: string }[] = [
+  { id: 'es', name: 'Castellano', flag: '🇪🇸' },
+  { id: 'en', name: 'English', flag: '🇬🇧' },
+]
 
 /** `route` es lo que va detrás de «infantil/»: juego y, en Colorear, el dibujo. */
 export function Infantil({ route, go, onExit }: { route: string; go: (r: string) => void; onExit: () => void }) {
@@ -35,16 +40,31 @@ export function Infantil({ route, go, onExit }: { route: string; go: (r: string)
 }
 
 function Portada({ go, onExit }: { go: (r: string) => void; onExit: () => void }) {
+  const [lang, setCurrent] = useState(getLang)
   useEffect(() => {
-    speak(SAY)
+    speak(txt().chooseGame)
   }, [])
+
+  const choose = (l: Lang) => {
+    setLang(l)
+    setCurrent(l)
+    speak(txt().chooseGame)
+  }
+
   return (
-    <KidScreen title="Zona infantil" say={SAY} onBack={onExit}>
+    <KidScreen title={txt().zone} say={txt().chooseGame} onBack={onExit}>
+      <div className="kid-langs">
+        {LANGS.map((l) => (
+          <button key={l.id} lang={l.id} className={l.id === lang ? 'on' : ''} aria-pressed={l.id === lang} onClick={() => choose(l.id)}>
+            <span>{l.flag}</span> {l.name}
+          </button>
+        ))}
+      </div>
       <div className="kid-menu">
         {GAMES.map((g) => (
           <button key={g.id} style={{ background: g.color }} onClick={() => go(g.id)}>
             <span>{g.emoji}</span>
-            {g.name}
+            {txt().games[g.id]}
           </button>
         ))}
       </div>

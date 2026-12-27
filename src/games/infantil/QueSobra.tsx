@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
 import { randomSeed, createRng } from '../../lib/random'
-import { KidBar, KidScreen, Party, Progress, ROUNDS, useLevel, useSequence } from './comun'
-import { PRAISE, withArticle, type Thing } from './datos'
+import { KidBar, KidScreen, Party, Progress, randomPraise, ROUNDS, useLevel, useSequence } from './comun'
+import type { Thing } from './datos'
 import { oddRound, type Level } from './engine'
+import { txt } from './textos'
 import { sound, speak, wait } from './voz'
 
-const SAY = '¿Qué dibujo sobra? Toca el que no es como los demás.'
 const rng = createRng(randomSeed())
 
 export function QueSobra({ onExit }: { onExit: () => void }) {
@@ -19,7 +19,7 @@ export function QueSobra({ onExit }: { onExit: () => void }) {
   const sequence = useSequence()
 
   useEffect(() => {
-    speak(SAY)
+    speak(txt().oddSay)
   }, [])
 
   const next = (l: Level) => {
@@ -35,7 +35,7 @@ export function QueSobra({ onExit }: { onExit: () => void }) {
     setWins(0)
     setParty(false)
     next(l)
-    speak('¿Qué dibujo sobra?')
+    speak(txt().oddShort)
   }
 
   const tap = async (c: Thing) => {
@@ -43,33 +43,33 @@ export function QueSobra({ onExit }: { onExit: () => void }) {
     if (c !== round.odd) {
       setWrong([...wrong, c])
       sound.soft()
-      speak(`${withArticle(c)} no sobra. ¡Prueba otra vez!`)
+      speak(txt().oddWrong(c))
       return
     }
     const active = sequence()
     setSolved(true)
     setWins(wins + 1)
     sound.good()
-    const praise = PRAISE[Math.floor(rng() * PRAISE.length)]
-    await Promise.all([speak(`${praise} Sobra ${withArticle(c)}. Los demás son ${round.group.label}.`), wait(1800)])
+    const praise = randomPraise(rng)
+    await Promise.all([speak(`${praise} ${txt().oddRight(c, round.group)}`), wait(1800)])
     if (!active()) return
     if (wins + 1 === ROUNDS) {
       setParty(true)
       return
     }
     next(level)
-    speak('¿Y ahora? ¿Qué sobra?')
+    speak(txt().oddNext)
   }
 
   return (
-    <KidScreen title="¿Qué sobra?" say={SAY} onBack={onExit}>
+    <KidScreen title={txt().games['que-sobra']} say={txt().oddSay} onBack={onExit}>
       <KidBar
         level={level}
         onLevel={restart}
         onHelp={() => {
           if (solved) return
           setHelped(true)
-          speak(`Mira: casi todos son ${round.group.label}. ¿Cuál no?`)
+          speak(txt().oddHint(round.group))
         }}
       />
       <Progress done={wins} />
@@ -79,7 +79,7 @@ export function QueSobra({ onExit }: { onExit: () => void }) {
             key={c.emoji}
             className={`kid-card up ${wrong.includes(c) ? 'faded' : ''} ${solved && c === round.odd ? 'matched' : ''} ${helped && !solved && c === round.odd ? 'wiggle' : ''}`}
             onClick={() => tap(c)}
-            aria-label={c.one}
+            aria-label={txt().thing(c)}
           >
             {c.emoji}
           </button>

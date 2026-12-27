@@ -1,28 +1,23 @@
 import { useEffect, useState } from 'react'
 import { randomSeed, createRng } from '../../lib/random'
 import { load, save } from '../../lib/storage'
-import { KidBar, KidScreen, Party, Progress, ROUNDS, useLevel, useSequence } from './comun'
-import { PRAISE } from './datos'
+import { KidBar, KidScreen, Party, Progress, randomPraise, ROUNDS, useLevel, useSequence } from './comun'
 import { readRound, type Level, type ReadRound } from './engine'
+import { getLang } from './idioma'
 import { wordText, type Word } from './palabras'
+import { txt } from './textos'
 import { sound, speak, wait } from './voz'
 
 const rng = createRng(randomSeed())
 
-const named = (w: Word) => `${w.fem ? 'la' : 'el'} ${wordText(w)}`
-const phrase = (r: ReadRound) => (r.words.length === 1 ? wordText(r.words[0]) : r.words.map(named).join(' y '))
+const phrase = (r: ReadRound) => (r.words.length === 1 ? wordText(r.words[0]) : r.words.map(txt().named).join(txt().and))
 
-function instructions(r: ReadRound): string {
-  if (r.kind === 'formar') return '¿Qué es este dibujo? Toca las sílabas en orden para escribir su nombre.'
-  return r.words.length === 1 ? 'Lee la palabra y toca su dibujo.' : 'Lee la frase y toca los dibujos que dice.'
-}
-
-/** Trozos que se leen por separado: sílabas de una palabra o palabras de una frase. */
-const chunks = (r: ReadRound) => (r.words.length === 1 ? r.words[0].syllables : phrase(r).split(' '))
+/** Trozos que se leen por separado: sílabas de una palabra o palabras de una frase. En inglés, la palabra va entera. */
+const chunks = (r: ReadRound) => (r.words.length === 1 && getLang() === 'es' ? r.words[0].syllables : phrase(r).split(' '))
 
 export function Leer({ onExit }: { onExit: () => void }) {
   const [level, setLevel] = useLevel('leer')
-  const [round, setRound] = useState(() => readRound(level, rng))
+  const [round, setRound] = useState(() => readRound(level, rng, undefined, getLang()))
   const [wrong, setWrong] = useState<number[]>([])
   /** Sílabas ya colocadas al formar la palabra. */
   const [placed, setPlaced] = useState(0)
@@ -32,7 +27,7 @@ export function Leer({ onExit }: { onExit: () => void }) {
   const [upper, setUpper] = useState(() => load('infantil:mayusculas', true))
   const sequence = useSequence()
   const show = (text: string) => (upper ? text.toLocaleUpperCase('es') : text)
-  const say = instructions(round)
+  const say = txt().readSay(round)
 
   useEffect(() => {
     speak(say)
@@ -41,12 +36,12 @@ export function Leer({ onExit }: { onExit: () => void }) {
   }, [])
 
   const next = (l: Level) => {
-    const r = readRound(l, rng, round)
+    const r = readRound(l, rng, round, getLang())
     setRound(r)
     setWrong([])
     setPlaced(0)
     setSolved(false)
-    speak(instructions(r))
+    speak(txt().readSay(r))
   }
 
   const restart = (l: Level) => {
@@ -62,7 +57,7 @@ export function Leer({ onExit }: { onExit: () => void }) {
     setSolved(true)
     setWins(wins + 1)
     sound.good()
-    const praise = PRAISE[Math.floor(rng() * PRAISE.length)]
+    const praise = randomPraise(rng)
     await Promise.all([speak(`${praise} ${phrase(round)}.`), wait(1800)])
     if (!active()) return
     if (wins + 1 === ROUNDS) setParty(true)
@@ -73,7 +68,9 @@ export function Leer({ onExit }: { onExit: () => void }) {
   const help = async () => {
     if (solved) return
     const active = sequence()
-    for (const c of chunks(round)) {
+    // En inglés se deletrea al formar la palabra; si solo hay un trozo, basta con decirlo una vez.
+    const parts = round.kind === 'formar' ? round.words[0].syllables : chunks(round)
+    for (const c of parts.length > 1 ? parts : []) {
       await Promise.all([speak(c), wait(600)])
       if (!active()) return
     }
@@ -89,7 +86,7 @@ export function Leer({ onExit }: { onExit: () => void }) {
     sequence()
     setWrong([...wrong, i])
     sound.soft()
-    speak(`Aquí pone otra cosa. ¡Prueba otra vez!`)
+    speak(txt().readWrong)
   }
 
   const place = (piece: string) => {
@@ -98,7 +95,7 @@ export function Leer({ onExit }: { onExit: () => void }) {
     const { syllables } = round.words[0]
     if (piece !== syllables[placed]) {
       sound.soft()
-      speak(`${piece}. Esa no va ahora. ¡Prueba otra!`)
+      speak(txt().pieceWrong(piece))
       return
     }
     setPlaced(placed + 1)
@@ -110,7 +107,7 @@ export function Leer({ onExit }: { onExit: () => void }) {
   }
 
   return (
-    <KidScreen title="Leer" say={say} onBack={onExit}>
+    <KidScreen title={txt().games.leer} say={say} onBack={onExit}>
       <KidBar level={level} onLevel={restart} onHelp={help} />
       <Progress done={wins} />
       {round.kind === 'elegir' ? (
@@ -135,7 +132,7 @@ export function Leer({ onExit }: { onExit: () => void }) {
                 key={i}
                 className={`kid-card up ${wrong.includes(i) ? 'faded' : ''} ${solved && o.every((w, k) => w === round.words[k]) ? 'matched' : ''}`}
                 onClick={() => choose(o, i)}
-                aria-label={o.map(wordText).join(' y ')}
+                aria-label={o.map(wordText).join(txt().and)}
               >
                 {o.map((w) => w.emoji).join(' ')}
               </button>
@@ -168,7 +165,7 @@ export function Leer({ onExit }: { onExit: () => void }) {
           setUpper(!upper)
         }}
       >
-        {upper ? 'Ver en minúsculas' : 'VER EN MAYÚSCULAS'}
+        {upper ? txt().lower : txt().upper}
       </button>
       {party && <Party onAgain={() => restart(level)} onExit={onExit} />}
     </KidScreen>

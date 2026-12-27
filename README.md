@@ -8,7 +8,7 @@ Funciona sin conexión y genera partidas nuevas sin repetir.
 - Palabra Oculta: adivina la palabra (4, 5 o 6 letras según dificultad)
 - Entre Líneas: pistas crípticas (definición + juego de palabras) escritas a mano en `src/games/entrelineas/pistas.ts`; las pruebas comprueban que cuadran letra a letra
 - Crucigrama y Autodefinido (rejilla compacta tipo revista): generados con un diccionario propio de unas 1.350 definiciones
-- Zona infantil (unos 5 años, explicada en voz alta, sin tiempo ni ranking): Parejas, ¿Qué sobra?, Contar, Sumar y restar, Leer, Diferencias y Colorear, con voz
+- Zona infantil (unos 5 años, explicada en voz alta, sin tiempo ni ranking): Parejas, ¿Qué sobra?, Contar, Sumar y restar, Leer, Diferencias y Colorear, con voz, en castellano o inglés (textos en `src/games/infantil/textos.ts`)
 - Impostor: juego de grupo con un solo móvil, sin límite de jugadores y con cinco modalidades
 - Los Seis Faros: preguntas difíciles por equipos con dado y tablero propio, en un solo móvil; el banco está en `src/games/faros/preguntas.ts`
 - Reto del día: la misma partida para toda la familia en cada juego y nivel
