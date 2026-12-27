@@ -13,8 +13,11 @@ import {
   MIN_EQUIPOS,
   mover,
   nuevaPartida,
+  pedirPista,
+  PISTAS,
   preguntar,
   responder,
+  respuestaCorta,
   tirar,
   type Equipo,
   type Partida,
@@ -146,7 +149,8 @@ function Preparar({
       <Header title={TITULO} onBack={onExit} />
       <div className="imp-setup">
         <p className="muted center">
-          Navegad por la carta, encended los faros acertando preguntas y volved al puerto para la pregunta final.
+          Navegad por la carta, encended los faros acertando preguntas y volved al puerto para la pregunta final. Cada
+          equipo tiene {PISTAS} pistas por partida: al gastar una, la pregunta muestra 4 opciones.
         </p>
         <section>
           <h2>Equipos o jugadores ({nombres.length})</h2>
@@ -243,6 +247,7 @@ function Marcador({ partida }: { partida: Partida }) {
         <div key={e.ficha} className={i === partida.turno ? 'on' : ''}>
           <span>{e.ficha}</span>
           <b>{e.nombre}</b>
+          <small aria-label={`${e.pistas} pistas`}>💡{e.pistas}</small>
           <Faritos equipo={e} />
         </div>
       ))}
@@ -363,6 +368,8 @@ function Juego({ partida, segundos, onChange }: { partida: Partida; segundos: nu
           pregunta={pregunta}
           titulo={final ? `Pregunta final para ${equipo.nombre}` : `Pregunta para ${equipo.nombre}`}
           segundos={segundos}
+          pistas={equipo.pistas}
+          onPista={() => onChange(pedirPista(partida, azar()))}
           onResult={(ok) => onChange(responder(partida, ok))}
         />
       )}
@@ -374,16 +381,22 @@ function TarjetaPregunta({
   pregunta,
   titulo,
   segundos,
+  pistas,
+  onPista,
   onResult,
 }: {
   pregunta: NonNullable<Partida['pregunta']>
   titulo: string
   segundos: number
+  pistas: number
+  onPista: () => void
   onResult: (acierto: boolean) => void
 }) {
   const [vista, setVista] = useState(false)
+  const [elegida, setElegida] = useState<string | null>(null)
   const [quedan, setQuedan] = useState(segundos)
   const categoria = categoriaPorId(pregunta.categoria)
+  const buena = respuestaCorta(pregunta)
   const corre = segundos > 0 && !vista && quedan > 0
 
   useEffect(() => {
@@ -406,7 +419,38 @@ function TarjetaPregunta({
       <p className="muted small">{titulo}</p>
       <p className="far-texto">{pregunta.texto}</p>
       {segundos > 0 && !vista && <div className="imp-clock">{quedan || '¡Tiempo!'}</div>}
-      {vista ? (
+      {pregunta.opciones ? (
+        <>
+          <div className="far-opciones">
+            {pregunta.opciones.map((o) => (
+              <button
+                key={o}
+                className={`far-opcion ${vista && o === buena ? 'buena' : vista && o === elegida ? 'mala' : ''}`}
+                disabled={vista}
+                onClick={() => {
+                  setElegida(o)
+                  setVista(true)
+                }}
+              >
+                {vista && o === buena ? '✓ ' : vista && o === elegida ? '✗ ' : ''}
+                {o}
+              </button>
+            ))}
+          </div>
+          {vista ? (
+            <>
+              <p>
+                <b>{elegida === buena ? '¡Correcto!' : 'No era esa.'}</b> Respuesta: {pregunta.respuesta}
+              </p>
+              <button className="primary-btn" onClick={() => onResult(elegida === buena)}>
+                Continuar
+              </button>
+            </>
+          ) : (
+            <p className="muted small">Tocad vuestra respuesta: la primera es la que vale.</p>
+          )}
+        </>
+      ) : vista ? (
         <>
           <p className="far-respuesta">{pregunta.respuesta}</p>
           <div className="modal-actions">
@@ -421,9 +465,14 @@ function TarjetaPregunta({
       ) : (
         <>
           <p className="muted small">Contestad en voz alta antes de destaparla.</p>
-          <button className="primary-btn" onClick={() => setVista(true)}>
-            Ver respuesta
-          </button>
+          <div className="far-opciones">
+            <button className="primary-btn" onClick={() => setVista(true)}>
+              Ver respuesta
+            </button>
+            <button className="secondary-btn" disabled={pistas < 1} onClick={onPista}>
+              {pistas < 1 ? 'Sin pistas' : `💡 Usar pista (${pistas === 1 ? 'queda 1' : `quedan ${pistas}`})`}
+            </button>
+          </div>
         </>
       )}
     </Modal>

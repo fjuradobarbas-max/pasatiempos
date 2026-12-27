@@ -45,7 +45,7 @@
 }
 .far-marcador > div {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   column-gap: 4px;
   padding: 4px 6px;
@@ -61,6 +61,10 @@
   font-size: 0.72rem;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.far-marcador small {
+  font-size: 0.72rem;
   white-space: nowrap;
 }
 .far-faritos {
@@ -138,6 +142,22 @@
 }
 .far-leyenda span {
   font-size: 0.85rem;
+}
+.far-opcion {
+  padding: 12px;
+  border-radius: 12px;
+  border: 2px solid var(--line);
+  background: var(--card);
+  color: var(--text);
+  font-weight: 600;
+}
+.far-opcion.buena {
+  border-color: #15803d;
+  background: color-mix(in srgb, #15803d 20%, var(--card));
+}
+.far-opcion.mala {
+  border-color: var(--error);
+  background: color-mix(in srgb, var(--error) 18%, var(--card));
 }
 .far-texto {
   font-size: 1.3rem;

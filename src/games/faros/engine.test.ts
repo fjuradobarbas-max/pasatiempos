@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { createRng } from '../../lib/random'
 import { CATEGORIAS } from './categorias'
-import { categoriaDeCasilla, elegirPregunta, equipoActual, esFinal, mover, nuevaPartida, preguntar, responder, tirar, type Partida } from './engine'
+import { categoriaDeCasilla, elegirPregunta, equipoActual, esFinal, mover, nuevaPartida, pedirPista, preguntar, responder, respuestaCorta, tirar, type Partida } from './engine'
 import { PREGUNTAS } from './preguntas'
 import { destinos, PUERTO, TABLERO } from './tablero'
 
-const Q = { texto: '¿?', respuesta: '!' }
+const Q = { texto: '¿?', respuesta: 'Sí (claro)', falsas: ['a', 'b', 'c'] }
 const faroDe = (id: string) => TABLERO.findIndex((c) => c.tipo === 'faro' && c.categoria === id)
 const en = (casilla: number, faros: Partida['equipos'][0]['faros'] = []): Partida => {
   const p = nuevaPartida(['A', 'B'], 6, () => 0)
@@ -77,6 +77,20 @@ describe('Reglas de Los Seis Faros', () => {
     expect([fallo.fase, fallo.turno]).toEqual(['tirar', 1])
   })
 
+  it('cada equipo tiene tres pistas y cada una muestra cuatro opciones', () => {
+    const pregunta = () => preguntar({ ...en(PUERTO), fase: 'elegir' }, 'arte', Q)
+    let p = pregunta()
+    for (let quedan = 2; quedan >= 0; quedan--) {
+      p = pedirPista({ ...p, pregunta: pregunta().pregunta }, createRng(quedan))
+      expect([...p.pregunta!.opciones!].sort()).toEqual(['Sí', 'a', 'b', 'c'])
+      expect(p.equipos.map((e) => e.pistas)).toEqual([quedan, 3])
+      // Repetir en la misma pregunta no gasta otra.
+      expect(pedirPista(p, createRng(1))).toBe(p)
+    }
+    const agotada = { ...p, pregunta: pregunta().pregunta }
+    expect(pedirPista(agotada, createRng(1))).toBe(agotada)
+  })
+
   it('no deja ir a una casilla fuera de la tirada', () => {
     const p: Partida = { ...en(PUERTO), fase: 'mover', dado: 1 }
     expect(mover(p, faroDe('geografia'))).toBe(p)
@@ -108,6 +122,8 @@ describe('Preguntas de Los Seis Faros', () => {
     for (const q of todas) {
       expect(q.texto, q.texto).toMatch(/^[^|]*¿.+\?$/)
       expect(q.respuesta, q.texto).toBeTruthy()
+      expect(q.falsas, q.texto).toHaveLength(3)
+      expect(new Set([respuestaCorta(q), ...q.falsas]).size, q.texto).toBe(4)
     }
     expect(new Set(todas.map((q) => q.texto)).size).toBe(todas.length)
   })

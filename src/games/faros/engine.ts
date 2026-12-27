@@ -1,10 +1,12 @@
-import type { Rng } from '../../lib/random'
+import { shuffle, type Rng } from '../../lib/random'
 import { fingerprint } from '../../lib/storage'
 import type { CategoriaId } from './categorias'
 import type { Pregunta } from './preguntas'
 import { PUERTO, TABLERO, destinos } from './tablero'
 
 export const MIN_EQUIPOS = 2
+/** Pistas de cada equipo para toda la partida. */
+export const PISTAS = 3
 export const FICHAS = ['🐙', '🐬', '🦀', '🐢', '🐧', '🦈', '🐳', '🦭']
 export const MAX_EQUIPOS = FICHAS.length
 
@@ -13,6 +15,7 @@ export interface Equipo {
   ficha: string
   casilla: number
   faros: CategoriaId[]
+  pistas: number
 }
 
 export interface Partida {
@@ -23,14 +26,14 @@ export interface Partida {
   /** tirar → mover → (elegir) → preguntar → tirar… */
   fase: 'tirar' | 'mover' | 'elegir' | 'preguntar' | 'fin'
   dado: number | null
-  pregunta: (Pregunta & { categoria: CategoriaId }) | null
+  pregunta: (Pregunta & { categoria: CategoriaId; /** Solo si se ha gastado una pista. */ opciones?: string[] }) | null
   /** Lo último que ha pasado, para contarlo en pantalla. */
   aviso: string
 }
 
 export function nuevaPartida(nombres: string[], meta: number, rng: Rng): Partida {
   return {
-    equipos: nombres.map((nombre, i) => ({ nombre, ficha: FICHAS[i], casilla: PUERTO, faros: [] })),
+    equipos: nombres.map((nombre, i) => ({ nombre, ficha: FICHAS[i], casilla: PUERTO, faros: [], pistas: PISTAS })),
     turno: Math.floor(rng() * nombres.length),
     meta,
     fase: 'tirar',
@@ -74,6 +77,20 @@ export function categoriaDeCasilla(casilla: number): CategoriaId | null {
 export function preguntar(p: Partida, categoria: CategoriaId, pregunta: Pregunta): Partida {
   if (p.fase !== 'elegir') return p
   return { ...p, fase: 'preguntar', pregunta: { ...pregunta, categoria } }
+}
+
+/** La respuesta sin la aclaración entre paréntesis, que delataría la opción buena. */
+export const respuestaCorta = (q: Pregunta) => q.respuesta.replace(/ \(.*\)$/, '')
+
+/** Gasta una pista del equipo: la pregunta pasa a tener cuatro opciones. */
+export function pedirPista(p: Partida, rng: Rng): Partida {
+  const { pistas } = equipoActual(p)
+  if (p.fase !== 'preguntar' || !p.pregunta || p.pregunta.opciones || pistas < 1) return p
+  return {
+    ...p,
+    equipos: cambiarEquipo(p, { pistas: pistas - 1 }),
+    pregunta: { ...p.pregunta, opciones: shuffle([respuestaCorta(p.pregunta), ...p.pregunta.falsas], rng) },
+  }
 }
 
 export function responder(p: Partida, acierto: boolean): Partida {
