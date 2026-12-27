@@ -1,18 +1,14 @@
 import { shuffle, type Rng } from '../../lib/random'
 import { fingerprint } from '../../lib/storage'
 import type { CategoriaId } from './categorias'
+import type { Identidad } from './equipos'
 import type { Pregunta } from './preguntas'
 import { PUERTO, TABLERO, destinos } from './tablero'
 
-export const MIN_EQUIPOS = 2
 /** Pistas de cada equipo para toda la partida. */
 export const PISTAS = 3
-export const FICHAS = ['🐙', '🐬', '🦀', '🐢', '🐧', '🦈', '🐳', '🦭']
-export const MAX_EQUIPOS = FICHAS.length
 
-export interface Equipo {
-  nombre: string
-  ficha: string
+export interface Equipo extends Identidad {
   casilla: number
   faros: CategoriaId[]
   pistas: number
@@ -31,10 +27,10 @@ export interface Partida {
   aviso: string
 }
 
-export function nuevaPartida(nombres: string[], meta: number, rng: Rng): Partida {
+export function nuevaPartida(identidades: Identidad[], meta: number, rng: Rng): Partida {
   return {
-    equipos: nombres.map((nombre, i) => ({ nombre, ficha: FICHAS[i], casilla: PUERTO, faros: [], pistas: PISTAS })),
-    turno: Math.floor(rng() * nombres.length),
+    equipos: identidades.map((quien) => ({ ...quien, casilla: PUERTO, faros: [], pistas: PISTAS })),
+    turno: Math.floor(rng() * identidades.length),
     meta,
     fase: 'tirar',
     dado: null,

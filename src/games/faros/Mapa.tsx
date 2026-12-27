@@ -34,7 +34,7 @@ export function Mapa({
 
   return (
     <svg className="far-mapa" viewBox={`0 0 ${ANCHO} ${ALTO}`} role="group" aria-label="Carta marina">
-      <rect width={ANCHO} height={ALTO} rx="22" fill="#0b3a5b" />
+      <rect width={ANCHO} height={ALTO} rx="22" className="far-mar" />
       <g fill="none" stroke="#fff" strokeOpacity=".07" strokeWidth="2">
         {Array.from({ length: 12 }, (_, i) => (
           <path key={i} d={`M0 ${20 + i * 40}q23-12 46 0t46 0 46 0 46 0 46 0 46 0 46 0 46 0`} />
@@ -92,10 +92,12 @@ export function Mapa({
             className="far-ficha"
             style={{ transform: `translate(${x + Math.cos(angulo) * radio}px, ${y + Math.sin(angulo) * radio}px)` }}
           >
-            <circle r="13" fill="#fff" stroke={i === turno ? '#fde047' : '#0f2a43'} strokeWidth={i === turno ? 4 : 1.5} />
-            <text className="far-icono" fontSize="16">
-              {e.ficha}
-            </text>
+            <g className={i === turno ? 'far-saltarina' : undefined}>
+              <circle r="14" fill={e.color} stroke={i === turno ? '#fde047' : '#fff'} strokeWidth={i === turno ? 4 : 2} />
+              <text className="far-icono" fontSize="16">
+                {e.ficha}
+              </text>
+            </g>
           </g>
         )
       })}

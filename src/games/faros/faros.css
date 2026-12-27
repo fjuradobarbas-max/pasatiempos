@@ -1,6 +1,6 @@
 .far-juego {
   /* Todo a la vista sin desplazarse: el mapa ocupa lo que sobra. */
-  height: calc(100dvh - 92px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  height: calc(100dvh - 88px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   min-height: 420px;
   display: flex;
   flex-direction: column;
@@ -54,8 +54,13 @@
   border: 2px solid var(--line);
   text-align: left;
 }
-.far-marcador > .on {
+.far-marcador > div {
   border-color: var(--accent);
+}
+.far-marcador > .on {
+  color: #fff;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  box-shadow: 0 0 0 2px #fde047;
 }
 .far-marcador b {
   font-size: 0.72rem;
@@ -102,14 +107,14 @@
   padding: 8px;
   border-radius: 13px;
   background: #fff;
-  border: 2px solid #0b3a5b;
+  border: 3px solid var(--accent);
 }
 .far-dado i {
   margin: 2px;
   border-radius: 50%;
 }
 .far-dado .on {
-  background: #0b3a5b;
+  background: var(--accent);
 }
 .far-dado.rodando {
   animation: far-rodar 0.4s linear infinite;
@@ -171,12 +176,222 @@
   font-weight: 800;
   background: color-mix(in srgb, var(--accent) 16%, var(--card));
 }
+
+/* Tema del equipo que tiene el turno */
+.far-tema {
+  position: relative;
+  z-index: 0;
+}
+.far-tema::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 45%, var(--card)), color-mix(in srgb, var(--accent) 14%, var(--card)));
+}
+.far-tema .far-mando {
+  padding: 8px 10px;
+  border-radius: 18px;
+  background: var(--card);
+}
+.far-mar {
+  fill: color-mix(in srgb, var(--accent) 48%, #06121f);
+  transition: fill 0.5s;
+}
+.far-fondo {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.far-fondo span {
+  position: absolute;
+  font-size: 2.6rem;
+  opacity: 0.22;
+  animation: far-flotar 5s ease-in-out infinite alternate;
+}
+@keyframes far-flotar {
+  from {
+    transform: translateY(-14px) rotate(-14deg);
+  }
+  to {
+    transform: translateY(14px) rotate(14deg);
+  }
+}
+.far-saltarina {
+  animation: far-saltar 0.7s ease-in-out infinite alternate;
+}
+@keyframes far-saltar {
+  to {
+    transform: translateY(-5px) scale(1.12);
+  }
+}
+.far-cartel {
+  position: fixed;
+  top: 42%;
+  left: 50%;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(80vw, 340px);
+  padding: 18px;
+  border-radius: 28px;
+  color: #fff;
+  text-align: center;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  border: 4px solid #fff;
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.4);
+  pointer-events: none;
+  animation: far-cartel 1.5s both;
+}
+.far-cartel span {
+  font-size: 4rem;
+  line-height: 1.15;
+}
+.far-cartel b {
+  font-size: 1.45rem;
+  overflow-wrap: anywhere;
+}
+@keyframes far-cartel {
+  0% {
+    transform: translate(-50%, -50%) scale(0.2) rotate(-12deg);
+    opacity: 0;
+  }
+  18% {
+    transform: translate(-50%, -50%) scale(1.1) rotate(3deg);
+    opacity: 1;
+  }
+  28%,
+  78% {
+    transform: translate(-50%, -50%);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(0.6);
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+.far-lluvia {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  overflow: hidden;
+  pointer-events: none;
+}
+.far-lluvia span {
+  position: absolute;
+  top: -50px;
+  font-size: 2rem;
+  animation: far-caer 2.8s linear 2 both;
+}
+@keyframes far-caer {
+  to {
+    transform: translateY(calc(100dvh + 100px)) rotate(360deg);
+  }
+}
+.far-campeon {
+  animation: far-saltar 0.5s ease-in-out infinite alternate;
+}
+
+/* Elegir color y emoji */
+.far-equipos {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.far-equipos > div {
+  display: flex;
+  border-radius: 16px;
+  color: #fff;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+}
+.far-equipo {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 4px 8px 14px;
+  text-align: left;
+}
+.far-equipo b {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.far-equipo span:first-child {
+  font-size: 1.9rem;
+}
+.far-quitar {
+  width: 48px;
+}
+.far-muestra {
+  padding: 10px;
+  border-radius: 18px;
+  color: #fff;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+}
+.far-muestra span {
+  display: block;
+  font-size: 3.2rem;
+  line-height: 1.2;
+  animation: far-aparecer 0.3s;
+}
+@keyframes far-aparecer {
+  from {
+    transform: scale(0.4);
+  }
+}
+.far-colores {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin: 14px 0;
+}
+.far-colores button {
+  height: 40px;
+  border-radius: 12px;
+}
+.far-colores .on {
+  outline: 3px solid var(--text);
+  outline-offset: 2px;
+}
+.far-fichas {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+  max-height: 34dvh;
+  overflow-y: auto;
+}
+.far-fichas button {
+  height: 46px;
+  padding: 0;
+  font-size: 1.6rem;
+  border-radius: 12px;
+}
+.far-fichas .on {
+  background: color-mix(in srgb, var(--accent) 30%, var(--card));
+}
+.far-colores :disabled,
+.far-fichas :disabled {
+  opacity: 0.2;
+}
 @media (prefers-reduced-motion: reduce) {
   .far-aro,
+  .far-saltarina,
+  .far-campeon,
+  .far-fondo span,
+  .far-muestra span,
   .far-dado.rodando {
     animation: none;
   }
   .far-ficha {
     transition: none;
+  }
+  .far-cartel,
+  .far-lluvia {
+    display: none;
   }
 }
