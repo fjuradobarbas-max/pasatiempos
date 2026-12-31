@@ -1,7 +1,8 @@
 // Banco propio de preguntas de nivel alto. Una por línea:
 // pregunta | respuesta (aclaración) | tres opciones falsas, para cuando se gasta una pista.
 // Nivel: lo que sabe un adulto culto; ni preguntas de colegio ni datos de especialista.
-import type { CategoriaId } from './categorias'
+import { CATEGORIAS, type CategoriaId } from './categorias'
+import { FACILES } from './preguntasFaciles'
 
 export interface Pregunta {
   texto: string
@@ -19,7 +20,7 @@ const leer = (bloque: string): Pregunta[] =>
       return { texto, respuesta, falsas }
     })
 
-export const PREGUNTAS: Record<CategoriaId, Pregunta[]> = {
+const DIFICILES: Record<CategoriaId, Pregunta[]> = {
   geografia: leer(`
 ¿Cuál es la capital de Australia? | Canberra | Sídney | Melbourne | Perth
 ¿Cuál es la capital de Turquía? | Ankara | Estambul | Esmirna | Bursa
@@ -333,3 +334,8 @@ export const PREGUNTAS: Record<CategoriaId, Pregunta[]> = {
 ¿Con cuántas fichas empieza cada jugador en el backgammon? | Quince | Doce | Diez | Dieciséis
 `),
 }
+
+/** Todas mezcladas: la mitad de cada categoría son difíciles y la otra mitad, fáciles. */
+export const PREGUNTAS = Object.fromEntries(
+  CATEGORIAS.map(({ id }) => [id, [...DIFICILES[id], ...leer(FACILES[id])]]),
+) as Record<CategoriaId, Pregunta[]>
