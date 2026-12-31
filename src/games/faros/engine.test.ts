@@ -11,7 +11,7 @@ const faroDe = (id: string) => TABLERO.findIndex((c) => c.tipo === 'faro' && c.c
 const gente = (...nombres: string[]) =>
   nombres.reduce<Identidad[]>((otros, n) => [...otros, identidadNueva(n, otros)], [])
 const en = (casilla: number, faros: Partida['equipos'][0]['faros'] = []): Partida => {
-  const p = nuevaPartida(gente('A', 'B'), 6, () => 0)
+  const p = nuevaPartida(gente('A', 'B'), 6, 3, () => 0)
   p.equipos[0] = { ...p.equipos[0], casilla, faros }
   return p
 }
@@ -80,7 +80,7 @@ describe('Reglas de Los Seis Faros', () => {
     expect([fallo.fase, fallo.turno]).toEqual(['tirar', 1])
   })
 
-  it('cada equipo tiene tres pistas y cada una muestra cuatro opciones', () => {
+  it('cada equipo empieza con las pistas elegidas y cada una muestra cuatro opciones', () => {
     const pregunta = () => preguntar({ ...en(PUERTO), fase: 'elegir' }, 'arte', Q)
     let p = pregunta()
     for (let quedan = 2; quedan >= 0; quedan--) {
@@ -90,6 +90,7 @@ describe('Reglas de Los Seis Faros', () => {
       // Repetir en la misma pregunta no gasta otra.
       expect(pedirPista(p, createRng(1))).toBe(p)
     }
+    expect(nuevaPartida(gente('A', 'B'), 6, 0, () => 0).equipos.map((e) => e.pistas)).toEqual([0, 0])
     const agotada = { ...p, pregunta: pregunta().pregunta }
     expect(pedirPista(agotada, createRng(1))).toBe(agotada)
   })
@@ -102,7 +103,7 @@ describe('Reglas de Los Seis Faros', () => {
   it('las partidas completas terminan siempre', () => {
     for (let s = 1; s <= 60; s++) {
       const rng = createRng(s)
-      let p = nuevaPartida(gente('A', 'B', 'C'), s % 2 ? 6 : 3, rng)
+      let p = nuevaPartida(gente('A', 'B', 'C'), s % 2 ? 6 : 3, 3, rng)
       let pasos = 0
       while (p.fase !== 'fin' && pasos++ < 50_000) {
         if (p.fase === 'tirar') p = tirar(p, rng)
@@ -137,6 +138,7 @@ describe('Equipos de Los Seis Faros', () => {
 describe('Preguntas de Los Seis Faros', () => {
   it('están completas y sin repetir', () => {
     const todas = CATEGORIAS.flatMap((c) => PREGUNTAS[c.id])
+    for (const c of CATEGORIAS) expect(PREGUNTAS[c.id].length, c.id).toBeGreaterThanOrEqual(100)
     for (const q of todas) {
       expect(q.texto, q.texto).toMatch(/^[^|]*¿.+\?$/)
       expect(q.respuesta, q.texto).toBeTruthy()

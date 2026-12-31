@@ -89,7 +89,7 @@ const ALL_GAMES: GameInfo[] = [
   {
     id: 'seis-faros',
     name: 'Los Seis Faros',
-    description: 'Preguntas difíciles por equipos',
+    description: 'Preguntas por equipos con tablero',
     emoji: '⛵',
     colors: ['#0e7490', '#0b3a5b'],
     ready: true,

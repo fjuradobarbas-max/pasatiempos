@@ -5,8 +5,9 @@ import type { Identidad } from './equipos'
 import type { Pregunta } from './preguntas'
 import { PUERTO, TABLERO, destinos } from './tablero'
 
-/** Pistas de cada equipo para toda la partida. */
+/** Pistas de cada equipo para toda la partida, si no se elige otra cantidad. */
 export const PISTAS = 3
+export const MAX_PISTAS = 20
 
 export interface Equipo extends Identidad {
   casilla: number
@@ -27,9 +28,9 @@ export interface Partida {
   aviso: string
 }
 
-export function nuevaPartida(identidades: Identidad[], meta: number, rng: Rng): Partida {
+export function nuevaPartida(identidades: Identidad[], meta: number, pistas: number, rng: Rng): Partida {
   return {
-    equipos: identidades.map((quien) => ({ ...quien, casilla: PUERTO, faros: [], pistas: PISTAS })),
+    equipos: identidades.map((quien) => ({ ...quien, casilla: PUERTO, faros: [], pistas })),
     turno: Math.floor(rng() * identidades.length),
     meta,
     fase: 'tirar',

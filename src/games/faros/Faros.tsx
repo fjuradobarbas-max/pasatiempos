@@ -12,6 +12,7 @@ import {
   nuevaPartida,
   pedirPista,
   PISTAS,
+  MAX_PISTAS,
   preguntar,
   responder,
   respuestaCorta,
@@ -39,6 +40,8 @@ interface Ajustes {
   meta: number
   /** Segundos para contestar; 0 es sin límite. */
   segundos: number
+  /** Pistas de cada equipo por partida. */
+  pistas: number
 }
 
 const AJUSTES = 'faros:ajustes'
@@ -57,7 +60,7 @@ function leerAjustes(): Ajustes {
   // Antes de poder elegir color y ficha solo se guardaban los nombres.
   const { nombres = [], ...previos } = load<Partial<Ajustes> & { nombres?: string[] }>(AJUSTES, {})
   const equipos = nombres.reduce<Identidad[]>((otros, n) => [...otros, identidadNueva(n, otros)], [])
-  return { equipos, meta: 6, segundos: 0, ...previos }
+  return { equipos, meta: 6, segundos: 0, pistas: PISTAS, ...previos }
 }
 
 function leerPartida(): Partida | null {
@@ -89,7 +92,7 @@ export function Faros({ onExit }: { onExit: () => void }) {
     }
   }, [color])
 
-  const empezar = () => setPartida(nuevaPartida(ajustes.equipos, ajustes.meta, azar()))
+  const empezar = () => setPartida(nuevaPartida(ajustes.equipos, ajustes.meta, ajustes.pistas, azar()))
 
   if (!partida) return <Preparar ajustes={ajustes} onChange={setAjustes} onStart={empezar} onExit={onExit} />
 
@@ -156,7 +159,7 @@ function Preparar({
   const [nombre, setNombre] = useState('')
   const [error, setError] = useState('')
   const [editando, setEditando] = useState<number | null>(null)
-  const { equipos, meta, segundos } = ajustes
+  const { equipos, meta, segundos, pistas } = ajustes
   const faltan = MIN_EQUIPOS - equipos.length
   const lleno = equipos.length >= MAX_EQUIPOS
   const guardar = (lista: Identidad[]) => onChange({ ...ajustes, equipos: lista })
@@ -181,8 +184,7 @@ function Preparar({
       <Header title={TITULO} onBack={onExit} />
       <div className="imp-setup">
         <p className="muted center">
-          Navegad por la carta, encended los faros acertando preguntas y volved al puerto para la pregunta final. Cada
-          equipo tiene {PISTAS} pistas por partida: al gastar una, la pregunta muestra 4 opciones.
+          Navegad por la carta, encended los faros acertando preguntas y volved al puerto para la pregunta final.
         </p>
         <section>
           <h2>Equipos o jugadores ({equipos.length})</h2>
@@ -237,6 +239,22 @@ function Preparar({
             ))}
           </div>
           <p className="muted small">Con menos faros, la partida es más corta.</p>
+        </section>
+        <section>
+          <h2>Pistas</h2>
+          <div className="imp-stepper">
+            <span>Para cada equipo</span>
+            <button aria-label="Menos pistas" disabled={pistas <= 0} onClick={() => onChange({ ...ajustes, pistas: pistas - 1 })}>
+              −
+            </button>
+            <b aria-live="polite">{pistas}</b>
+            <button aria-label="Más pistas" disabled={pistas >= MAX_PISTAS} onClick={() => onChange({ ...ajustes, pistas: pistas + 1 })}>
+              +
+            </button>
+          </div>
+          <p className="muted small">
+            {pistas ? 'Al gastar una, la pregunta muestra 4 opciones.' : 'Sin pistas: solo vale lo que sepáis.'}
+          </p>
         </section>
         <section>
           <h2>Tiempo para contestar</h2>
@@ -602,9 +620,11 @@ function TarjetaPregunta({
             <button className="primary-btn" onClick={() => setVista(true)}>
               Ver respuesta
             </button>
-            <button className="secondary-btn" disabled={pistas < 1} onClick={onPista}>
-              {pistas < 1 ? 'Sin pistas' : `💡 Usar pista (${pistas === 1 ? 'queda 1' : `quedan ${pistas}`})`}
-            </button>
+            {pistas > 0 && (
+              <button className="secondary-btn" onClick={onPista}>
+                💡 Usar pista ({pistas === 1 ? 'queda 1' : `quedan ${pistas}`})
+              </button>
+            )}
           </div>
         </>
       )}
