@@ -19,8 +19,7 @@ const synth = (): SpeechSynthesis | null => ('speechSynthesis' in window ? windo
 
 const ACCENTS: Record<Lang, string> = { es: 'es-ES', en: 'en-GB' }
 
-function pickVoice(): SpeechSynthesisVoice | undefined {
-  const wanted = getLang()
+function pickVoice(wanted: Lang): SpeechSynthesisVoice | undefined {
   const voices = synth()?.getVoices() ?? []
   const lang = (v: SpeechSynthesisVoice) => v.lang.replace('_', '-').toLowerCase()
   return voices.find((v) => lang(v) === ACCENTS[wanted].toLowerCase()) ?? voices.find((v) => lang(v).startsWith(wanted))
@@ -43,15 +42,23 @@ export function stopSpeaking(): void {
 
 export const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
 
-/** Dice una frase y termina cuando acaba de hablar (o tras un rato si no hay voz). */
+/** Dice una frase de la zona infantil: en su idioma y solo si no está en silencio. */
 export function speak(text: string): Promise<void> {
+  if (muted) return silence(text)
+  return say(text, getLang())
+}
+
+const silence = (text: string) => wait(Math.min(1500, 400 + text.length * 20))
+
+/** Dice una frase y termina cuando acaba de hablar (o tras un rato si no hay voz). */
+export function say(text: string, lang: Lang = 'es'): Promise<void> {
   const s = synth()
-  if (muted || !s) return wait(Math.min(1500, 400 + text.length * 20))
+  if (!s) return silence(text)
   s.cancel()
   return new Promise((resolve) => {
     const u = new SpeechSynthesisUtterance(text)
-    u.lang = ACCENTS[getLang()]
-    const voice = pickVoice()
+    u.lang = ACCENTS[lang]
+    const voice = pickVoice(lang)
     if (voice) u.voice = voice
     u.rate = 0.9
     u.pitch = 1.1
