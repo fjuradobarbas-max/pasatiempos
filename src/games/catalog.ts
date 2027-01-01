@@ -95,6 +95,14 @@ const ALL_GAMES: GameInfo[] = [
     ready: true,
   },
   {
+    id: 'bingo',
+    name: 'Bingo',
+    description: 'Canta los números de vuestros cartones',
+    emoji: '🎱',
+    colors: ['#dc2626', '#b45309'],
+    ready: true,
+  },
+  {
     id: 'logica',
     name: 'Lógica',
     description: 'Próximamente',

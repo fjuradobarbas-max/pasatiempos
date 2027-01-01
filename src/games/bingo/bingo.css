@@ -1,0 +1,123 @@
+.bin-voz {
+  font-size: 1.3rem;
+}
+.bin-mesa {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  margin-bottom: 12px;
+}
+.bin-bola {
+  width: 136px;
+  height: 136px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 4.4rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #1e1b3a;
+  background: #fff;
+  border: 10px solid var(--accent);
+  box-shadow: 0 8px 20px rgb(0 0 0 / 0.2);
+  animation: bin-sale 0.35s ease-out;
+}
+.bin-bola.vacia {
+  color: #9ca3af;
+}
+@keyframes bin-sale {
+  from {
+    transform: translateY(-30px) rotate(-90deg) scale(0.5);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bin-bola {
+    animation: none;
+  }
+}
+.bin-lado p {
+  margin: 0 0 6px;
+}
+.bin-cuenta b {
+  font-size: 1.7rem;
+}
+.bin-anteriores {
+  display: flex;
+  gap: 5px;
+  min-height: 36px;
+  min-width: 159px;
+}
+.bin-anteriores span {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  background: var(--card);
+  border: 2px solid var(--accent);
+}
+.bin-panel {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 4px;
+}
+.bin-panel span {
+  height: clamp(28px, 4.6dvh, 42px);
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  background: var(--card);
+}
+.bin-panel .sale {
+  color: #fff;
+  background: var(--accent);
+}
+.bin-panel .ultima {
+  color: #1e1b3a;
+  background: #fde047;
+}
+.bin-botones {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.bin-botones > :first-child {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.bin-sacar {
+  font-size: 1.3rem;
+  padding: 18px;
+}
+.bin-botones .secondary-btn:disabled {
+  opacity: 0.4;
+}
+.bin-ritmo button {
+  padding: 10px 2px;
+  white-space: nowrap;
+}
+/* Móviles bajos: que quepa todo sin desplazarse. */
+@media (max-height: 740px) {
+  .bin-bola {
+    width: 104px;
+    height: 104px;
+    border-width: 8px;
+    font-size: 3.3rem;
+  }
+  .bin-mesa {
+    margin-bottom: 8px;
+  }
+  .bin-sacar {
+    padding: 14px;
+  }
+  .bin-botones .secondary-btn {
+    padding: 10px;
+  }
+}

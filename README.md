@@ -11,6 +11,7 @@ Funciona sin conexión y genera partidas nuevas sin repetir.
 - Zona infantil (unos 5 años, explicada en voz alta, sin tiempo ni ranking): Parejas, ¿Qué sobra?, Contar, Sumar y restar, Leer, Diferencias y Colorear, con voz, en castellano o inglés (textos en `src/games/infantil/textos.ts`)
 - Impostor: juego de grupo con un solo móvil, sin límite de jugadores y con cinco modalidades
 - Los Seis Faros: preguntas difíciles y fáciles mezcladas, por equipos (cada uno con su color y su emoji) con dado y tablero propio, en un solo móvil; el banco está en `src/games/faros/preguntas.ts` y `preguntasFaciles.ts`
+- Bingo: hace de bombo para cartones físicos de 90 números; los canta con la voz del móvil, al tocar o cada pocos segundos
 - Reto del día: la misma partida para toda la familia en cada juego y nivel
 
 Cifrado, Letras en Juego y la versión para adultos de Las Diferencias están retirados del menú, pero su código sigue en `src/games`
